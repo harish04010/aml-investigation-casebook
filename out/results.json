@@ -1,0 +1,1321 @@
+{
+ "dataset": {
+  "transactions": 5078345,
+  "laundering": 5177,
+  "first": "2022-09-01",
+  "last": "2022-09-18",
+  "active_accounts": 422734,
+  "laundering_accounts": 6357,
+  "base_rate": 0.015,
+  "currencies": 15,
+  "banks": 30528,
+  "schemes": 370,
+  "scheme_tx": 3209,
+  "typologies": [
+   {
+    "typology": "CYCLE",
+    "schemes": 54
+   },
+   {
+    "typology": "GATHER-SCATTER",
+    "schemes": 51
+   },
+   {
+    "typology": "BIPARTITE",
+    "schemes": 49
+   },
+   {
+    "typology": "FAN-OUT",
+    "schemes": 48
+   },
+   {
+    "typology": "SCATTER-GATHER",
+    "schemes": 44
+   },
+   {
+    "typology": "STACK",
+    "schemes": 43
+   },
+   {
+    "typology": "RANDOM",
+    "schemes": 41
+   },
+   {
+    "typology": "FAN-IN",
+    "schemes": 40
+   }
+  ],
+  "formats": [
+   {
+    "format": "Cheque",
+    "n": 1864331,
+    "laundering": 324,
+    "share_of_laundering": 0.0626,
+    "rate": 0.00017
+   },
+   {
+    "format": "Credit Card",
+    "n": 1323324,
+    "laundering": 206,
+    "share_of_laundering": 0.0398,
+    "rate": 0.00016
+   },
+   {
+    "format": "ACH",
+    "n": 600797,
+    "laundering": 4483,
+    "share_of_laundering": 0.8659,
+    "rate": 0.00746
+   },
+   {
+    "format": "Cash",
+    "n": 490891,
+    "laundering": 108,
+    "share_of_laundering": 0.0209,
+    "rate": 0.00022
+   },
+   {
+    "format": "Reinvestment",
+    "n": 481056,
+    "laundering": 0,
+    "share_of_laundering": 0.0,
+    "rate": 0.0
+   },
+   {
+    "format": "Wire",
+    "n": 171855,
+    "laundering": 0,
+    "share_of_laundering": 0.0,
+    "rate": 0.0
+   },
+   {
+    "format": "Bitcoin",
+    "n": 146091,
+    "laundering": 56,
+    "share_of_laundering": 0.0108,
+    "rate": 0.00038
+   }
+  ],
+  "fx": [
+   {
+    "currency": "US Dollar",
+    "usd": 1.0,
+    "n": null
+   },
+   {
+    "currency": "Euro",
+    "usd": 1.171783,
+    "n": 11060
+   },
+   {
+    "currency": "Yuan",
+    "usd": 0.149307,
+    "n": 6675
+   },
+   {
+    "currency": "UK Pound",
+    "usd": 1.291656,
+    "n": 1772
+   },
+   {
+    "currency": "Yen",
+    "usd": 0.009488,
+    "n": 1045
+   },
+   {
+    "currency": "Rupee",
+    "usd": 0.013616,
+    "n": 803
+   },
+   {
+    "currency": "Canadian Dollar",
+    "usd": 0.757978,
+    "n": 560
+   },
+   {
+    "currency": "Mexican Peso",
+    "usd": 0.047297,
+    "n": 292
+   },
+   {
+    "currency": "Swiss Franc",
+    "usd": 1.092896,
+    "n": 220
+   },
+   {
+    "currency": "Ruble",
+    "usd": 0.012853,
+    "n": 170
+   },
+   {
+    "currency": "Australian Dollar",
+    "usd": 0.707814,
+    "n": 147
+   },
+   {
+    "currency": "Brazil Real",
+    "usd": 0.177101,
+    "n": 81
+   },
+   {
+    "currency": "Saudi Riyal",
+    "usd": 0.266588,
+    "n": 64
+   },
+   {
+    "currency": "Shekel",
+    "usd": 0.296121,
+    "n": 47
+   },
+   {
+    "currency": "Bitcoin",
+    "usd": 11881.623158,
+    "n": 13
+   }
+  ]
+ },
+ "structuring": [
+  {
+   "bucket": 5000,
+   "n": 96462,
+   "laundering": 190,
+   "rate": 0.00197
+  },
+  {
+   "bucket": 6000,
+   "n": 74929,
+   "laundering": 216,
+   "rate": 0.00288
+  },
+  {
+   "bucket": 7000,
+   "n": 62660,
+   "laundering": 175,
+   "rate": 0.00279
+  },
+  {
+   "bucket": 8000,
+   "n": 52986,
+   "laundering": 152,
+   "rate": 0.00287
+  },
+  {
+   "bucket": 9000,
+   "n": 46416,
+   "laundering": 149,
+   "rate": 0.00321
+  },
+  {
+   "bucket": 10000,
+   "n": 41464,
+   "laundering": 161,
+   "rate": 0.00388
+  },
+  {
+   "bucket": 11000,
+   "n": 37228,
+   "laundering": 152,
+   "rate": 0.00408
+  },
+  {
+   "bucket": 12000,
+   "n": 34283,
+   "laundering": 150,
+   "rate": 0.00438
+  },
+  {
+   "bucket": 13000,
+   "n": 31261,
+   "laundering": 165,
+   "rate": 0.00528
+  },
+  {
+   "bucket": 14000,
+   "n": 27182,
+   "laundering": 175,
+   "rate": 0.00644
+  }
+ ],
+ "hubs": [
+  {
+   "account": "15231:80266F880",
+   "entity": "Sole Proprietorship #23807",
+   "bank": "Finland Bank #109",
+   "schemes": 32
+  },
+  {
+   "account": "23691:8021353D0",
+   "entity": "Sole Proprietorship #23554",
+   "bank": "Spain Bank #81",
+   "schemes": 32
+  },
+  {
+   "account": "119:811C597B0",
+   "entity": "Partnership #3715",
+   "bank": "Israel Bank #6",
+   "schemes": 22
+  },
+  {
+   "account": "119:812A09CF0",
+   "entity": "Sole Proprietorship #15931",
+   "bank": "Israel Bank #6",
+   "schemes": 22
+  },
+  {
+   "account": "49365:812A09D40",
+   "entity": "Corporation #36539",
+   "bank": "Saudi Arabia Bank #25",
+   "schemes": 22
+  },
+  {
+   "account": "48309:811C599A0",
+   "entity": "Sole Proprietorship #979",
+   "bank": "Saudi Arabia Bank #24",
+   "schemes": 21
+  },
+  {
+   "account": "222:811B83280",
+   "entity": "Corporation #36630",
+   "bank": "Saudi Arabia Bank #5",
+   "schemes": 20
+  },
+  {
+   "account": "148350:812D0C3C0",
+   "entity": "Corporation #4045",
+   "bank": "Saudi Arabia Bank #10",
+   "schemes": 19
+  },
+  {
+   "account": "150240:812D22980",
+   "entity": "Corporation #5724",
+   "bank": "Saudi Arabia Bank #68",
+   "schemes": 19
+  },
+  {
+   "account": "50528:812D0C600",
+   "entity": "Partnership #10167",
+   "bank": "Saudi Arabia Bank #37",
+   "schemes": 17
+  }
+ ],
+ "scheme_distribution": [
+  {
+   "schemes": 1,
+   "accounts": 3070
+  },
+  {
+   "schemes": 2,
+   "accounts": 50
+  },
+  {
+   "schemes": 3,
+   "accounts": 15
+  },
+  {
+   "schemes": 4,
+   "accounts": 5
+  },
+  {
+   "schemes": 5,
+   "accounts": 8
+  },
+  {
+   "schemes": 6,
+   "accounts": 7
+  },
+  {
+   "schemes": 8,
+   "accounts": 1
+  },
+  {
+   "schemes": 9,
+   "accounts": 1
+  },
+  {
+   "schemes": 10,
+   "accounts": 2
+  },
+  {
+   "schemes": 16,
+   "accounts": 1
+  },
+  {
+   "schemes": 17,
+   "accounts": 1
+  },
+  {
+   "schemes": 19,
+   "accounts": 2
+  },
+  {
+   "schemes": 20,
+   "accounts": 1
+  },
+  {
+   "schemes": 21,
+   "accounts": 1
+  },
+  {
+   "schemes": 22,
+   "accounts": 3
+  },
+  {
+   "schemes": 32,
+   "accounts": 2
+  }
+ ],
+ "rules": [
+  {
+   "key": "funnel",
+   "name": "Funnel account",
+   "red_flag": "Many unrelated senders paying into one account, then the money moving on",
+   "param": "distinct senders in 3 days",
+   "unit": "senders",
+   "sweep": [
+    {
+     "t": 4,
+     "alerts": 5449,
+     "true": 304,
+     "precision": 0.0558,
+     "recall": 0.0478,
+     "schemes": 170,
+     "scheme_coverage": 0.4595
+    },
+    {
+     "t": 5,
+     "alerts": 1828,
+     "true": 136,
+     "precision": 0.0744,
+     "recall": 0.0214,
+     "schemes": 117,
+     "scheme_coverage": 0.3162
+    },
+    {
+     "t": 6,
+     "alerts": 820,
+     "true": 92,
+     "precision": 0.1122,
+     "recall": 0.0145,
+     "schemes": 76,
+     "scheme_coverage": 0.2054
+    },
+    {
+     "t": 8,
+     "alerts": 291,
+     "true": 55,
+     "precision": 0.189,
+     "recall": 0.0087,
+     "schemes": 37,
+     "scheme_coverage": 0.1
+    },
+    {
+     "t": 10,
+     "alerts": 156,
+     "true": 39,
+     "precision": 0.25,
+     "recall": 0.0061,
+     "schemes": 26,
+     "scheme_coverage": 0.0703
+    },
+    {
+     "t": 12,
+     "alerts": 100,
+     "true": 27,
+     "precision": 0.27,
+     "recall": 0.0042,
+     "schemes": 17,
+     "scheme_coverage": 0.0459
+    },
+    {
+     "t": 16,
+     "alerts": 53,
+     "true": 15,
+     "precision": 0.283,
+     "recall": 0.0024,
+     "schemes": 0,
+     "scheme_coverage": 0.0
+    }
+   ]
+  },
+  {
+   "key": "dispersal",
+   "name": "Rapid dispersal",
+   "red_flag": "One account paying out to many recipients in a short burst",
+   "param": "distinct recipients in 3 days",
+   "unit": "recipients",
+   "sweep": [
+    {
+     "t": 4,
+     "alerts": 29032,
+     "true": 718,
+     "precision": 0.0247,
+     "recall": 0.1129,
+     "schemes": 254,
+     "scheme_coverage": 0.6865
+    },
+    {
+     "t": 6,
+     "alerts": 10676,
+     "true": 378,
+     "precision": 0.0354,
+     "recall": 0.0595,
+     "schemes": 174,
+     "scheme_coverage": 0.4703
+    },
+    {
+     "t": 8,
+     "alerts": 4264,
+     "true": 223,
+     "precision": 0.0523,
+     "recall": 0.0351,
+     "schemes": 121,
+     "scheme_coverage": 0.327
+    },
+    {
+     "t": 10,
+     "alerts": 1825,
+     "true": 141,
+     "precision": 0.0773,
+     "recall": 0.0222,
+     "schemes": 79,
+     "scheme_coverage": 0.2135
+    },
+    {
+     "t": 12,
+     "alerts": 829,
+     "true": 81,
+     "precision": 0.0977,
+     "recall": 0.0127,
+     "schemes": 57,
+     "scheme_coverage": 0.1541
+    },
+    {
+     "t": 16,
+     "alerts": 181,
+     "true": 21,
+     "precision": 0.116,
+     "recall": 0.0033,
+     "schemes": 5,
+     "scheme_coverage": 0.0135
+    },
+    {
+     "t": 20,
+     "alerts": 58,
+     "true": 17,
+     "precision": 0.2931,
+     "recall": 0.0027,
+     "schemes": 2,
+     "scheme_coverage": 0.0054
+    }
+   ]
+  },
+  {
+   "key": "pass_through",
+   "name": "Pass-through",
+   "red_flag": "Money arriving and leaving within days, at nearly the same total",
+   "param": "money in over 3 days",
+   "unit": "USD",
+   "sweep": [
+    {
+     "t": 5000,
+     "alerts": 7810,
+     "true": 474,
+     "precision": 0.0607,
+     "recall": 0.0746,
+     "schemes": 245,
+     "scheme_coverage": 0.6622
+    },
+    {
+     "t": 10000,
+     "alerts": 5771,
+     "true": 348,
+     "precision": 0.0603,
+     "recall": 0.0547,
+     "schemes": 218,
+     "scheme_coverage": 0.5892
+    },
+    {
+     "t": 25000,
+     "alerts": 3224,
+     "true": 118,
+     "precision": 0.0366,
+     "recall": 0.0186,
+     "schemes": 153,
+     "scheme_coverage": 0.4135
+    },
+    {
+     "t": 50000,
+     "alerts": 1956,
+     "true": 83,
+     "precision": 0.0424,
+     "recall": 0.0131,
+     "schemes": 92,
+     "scheme_coverage": 0.2486
+    },
+    {
+     "t": 100000,
+     "alerts": 1106,
+     "true": 61,
+     "precision": 0.0552,
+     "recall": 0.0096,
+     "schemes": 31,
+     "scheme_coverage": 0.0838
+    },
+    {
+     "t": 250000,
+     "alerts": 613,
+     "true": 48,
+     "precision": 0.0783,
+     "recall": 0.0076,
+     "schemes": 20,
+     "scheme_coverage": 0.0541
+    }
+   ]
+  },
+  {
+   "key": "round_trip",
+   "name": "Round-tripping",
+   "red_flag": "Money returning to the account it left, through one or two others, within 7 days",
+   "param": "smallest leg",
+   "unit": "USD",
+   "sweep": [
+    {
+     "t": 250,
+     "alerts": 3224,
+     "true": 333,
+     "precision": 0.1033,
+     "recall": 0.0524,
+     "schemes": 165,
+     "scheme_coverage": 0.4459
+    },
+    {
+     "t": 500,
+     "alerts": 2942,
+     "true": 312,
+     "precision": 0.1061,
+     "recall": 0.0491,
+     "schemes": 164,
+     "scheme_coverage": 0.4432
+    },
+    {
+     "t": 1000,
+     "alerts": 2443,
+     "true": 269,
+     "precision": 0.1101,
+     "recall": 0.0423,
+     "schemes": 160,
+     "scheme_coverage": 0.4324
+    },
+    {
+     "t": 2500,
+     "alerts": 1174,
+     "true": 137,
+     "precision": 0.1167,
+     "recall": 0.0216,
+     "schemes": 146,
+     "scheme_coverage": 0.3946
+    },
+    {
+     "t": 5000,
+     "alerts": 44,
+     "true": 35,
+     "precision": 0.7955,
+     "recall": 0.0055,
+     "schemes": 138,
+     "scheme_coverage": 0.373
+    },
+    {
+     "t": 10000,
+     "alerts": 34,
+     "true": 27,
+     "precision": 0.7941,
+     "recall": 0.0042,
+     "schemes": 133,
+     "scheme_coverage": 0.3595
+    }
+   ]
+  },
+  {
+   "key": "structuring",
+   "name": "Structuring",
+   "red_flag": "Repeated cash just under the $10,000 reporting threshold",
+   "param": "cash transactions of $8,000-$9,999 in 7 days",
+   "unit": "transactions",
+   "sweep": [
+    {
+     "t": 2,
+     "alerts": 715,
+     "true": 28,
+     "precision": 0.0392,
+     "recall": 0.0044,
+     "schemes": 14,
+     "scheme_coverage": 0.0378
+    },
+    {
+     "t": 3,
+     "alerts": 708,
+     "true": 28,
+     "precision": 0.0395,
+     "recall": 0.0044,
+     "schemes": 14,
+     "scheme_coverage": 0.0378
+    },
+    {
+     "t": 4,
+     "alerts": 708,
+     "true": 28,
+     "precision": 0.0395,
+     "recall": 0.0044,
+     "schemes": 14,
+     "scheme_coverage": 0.0378
+    },
+    {
+     "t": 5,
+     "alerts": 708,
+     "true": 28,
+     "precision": 0.0395,
+     "recall": 0.0044,
+     "schemes": 14,
+     "scheme_coverage": 0.0378
+    }
+   ]
+  }
+ ],
+ "tuning": [
+  {
+   "budget": 150,
+   "thresholds": {
+    "funnel": 10,
+    "dispersal": null,
+    "pass_through": null,
+    "round_trip": 5000,
+    "structuring": null
+   },
+   "tune": {
+    "alerts": 137,
+    "true": 48,
+    "precision": 0.3504,
+    "recall": 0.0171,
+    "schemes": 71,
+    "scheme_coverage": 0.3966
+   },
+   "test": {
+    "alerts": 112,
+    "true": 54,
+    "precision": 0.4821,
+    "recall": 0.014,
+    "schemes": 77,
+    "scheme_coverage": 0.4031
+   }
+  },
+  {
+   "budget": 300,
+   "thresholds": {
+    "funnel": 8,
+    "dispersal": 20,
+    "pass_through": null,
+    "round_trip": 5000,
+    "structuring": null
+   },
+   "tune": {
+    "alerts": 264,
+    "true": 59,
+    "precision": 0.2235,
+    "recall": 0.0211,
+    "schemes": 76,
+    "scheme_coverage": 0.4246
+   },
+   "test": {
+    "alerts": 208,
+    "true": 62,
+    "precision": 0.2981,
+    "recall": 0.0161,
+    "schemes": 80,
+    "scheme_coverage": 0.4188
+   }
+  },
+  {
+   "budget": 600,
+   "thresholds": {
+    "funnel": 6,
+    "dispersal": null,
+    "pass_through": null,
+    "round_trip": 5000,
+    "structuring": null
+   },
+   "tune": {
+    "alerts": 576,
+    "true": 71,
+    "precision": 0.1233,
+    "recall": 0.0254,
+    "schemes": 80,
+    "scheme_coverage": 0.4469
+   },
+   "test": {
+    "alerts": 518,
+    "true": 84,
+    "precision": 0.1622,
+    "recall": 0.0218,
+    "schemes": 91,
+    "scheme_coverage": 0.4764
+   }
+  },
+  {
+   "budget": 1200,
+   "thresholds": {
+    "funnel": 8,
+    "dispersal": 12,
+    "pass_through": null,
+    "round_trip": 5000,
+    "structuring": null
+   },
+   "tune": {
+    "alerts": 1012,
+    "true": 73,
+    "precision": 0.0721,
+    "recall": 0.0261,
+    "schemes": 86,
+    "scheme_coverage": 0.4804
+   },
+   "test": {
+    "alerts": 505,
+    "true": 88,
+    "precision": 0.1743,
+    "recall": 0.0228,
+    "schemes": 98,
+    "scheme_coverage": 0.5131
+   }
+  },
+  {
+   "budget": 2400,
+   "thresholds": {
+    "funnel": 6,
+    "dispersal": 10,
+    "pass_through": null,
+    "round_trip": 5000,
+    "structuring": null
+   },
+   "tune": {
+    "alerts": 2344,
+    "true": 104,
+    "precision": 0.0444,
+    "recall": 0.0372,
+    "schemes": 100,
+    "scheme_coverage": 0.5587
+   },
+   "test": {
+    "alerts": 1308,
+    "true": 145,
+    "precision": 0.1109,
+    "recall": 0.0376,
+    "schemes": 118,
+    "scheme_coverage": 0.6178
+   }
+  }
+ ],
+ "split": "2022-09-06",
+ "chosen_budget": 600,
+ "chosen": {
+  "funnel": 6,
+  "dispersal": null,
+  "pass_through": null,
+  "round_trip": 5000,
+  "structuring": null
+ },
+ "queue": {
+  "summary": {
+   "alerts": 863,
+   "true": 126,
+   "precision": 0.146,
+   "recall": 0.0198,
+   "schemes": 183,
+   "scheme_coverage": 0.4946
+  },
+  "by_rule": {
+   "funnel": {
+    "alerts": 820,
+    "true": 92,
+    "precision": 0.1122,
+    "recall": 0.0145,
+    "schemes": 76,
+    "scheme_coverage": 0.2054
+   },
+   "round_trip": {
+    "alerts": 44,
+    "true": 35,
+    "precision": 0.7955,
+    "recall": 0.0055,
+    "schemes": 138,
+    "scheme_coverage": 0.373
+   }
+  },
+  "multi_rule": {
+   "alerts": 1,
+   "true": 1,
+   "precision": 1.0,
+   "recall": 0.0002,
+   "schemes": 19,
+   "scheme_coverage": 0.0514
+  },
+  "coverage": [
+   {
+    "typology": "GATHER-SCATTER",
+    "schemes": 51,
+    "hit": 41
+   },
+   {
+    "typology": "SCATTER-GATHER",
+    "schemes": 44,
+    "hit": 25
+   },
+   {
+    "typology": "BIPARTITE",
+    "schemes": 49,
+    "hit": 24
+   },
+   {
+    "typology": "STACK",
+    "schemes": 43,
+    "hit": 20
+   },
+   {
+    "typology": "CYCLE",
+    "schemes": 54,
+    "hit": 24
+   },
+   {
+    "typology": "FAN-IN",
+    "schemes": 40,
+    "hit": 16
+   },
+   {
+    "typology": "RANDOM",
+    "schemes": 41,
+    "hit": 16
+   },
+   {
+    "typology": "FAN-OUT",
+    "schemes": 48,
+    "hit": 17
+   }
+  ],
+  "rows": [
+   {
+    "account": "148350:812D0C3C0",
+    "rules": [
+     "funnel",
+     "round_trip"
+    ],
+    "first": "2022-09-02",
+    "metrics": {
+     "funnel": 6.0,
+     "round_trip": 15585.718879500277
+    },
+    "entity": "Corporation #4045",
+    "bank": "Saudi Arabia Bank #10",
+    "truth": true
+   },
+   {
+    "account": "119:811C597B0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 5679594.975445521
+    },
+    "entity": "Partnership #3715",
+    "bank": "Israel Bank #6",
+    "truth": true
+   },
+   {
+    "account": "126:8136ED481",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 43164.7725355389
+    },
+    "entity": "Sole Proprietorship #38435",
+    "bank": "Crytpo Bank #5",
+    "truth": false
+   },
+   {
+    "account": "225:813436851",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-06",
+    "metrics": {
+     "round_trip": 43164.7725355389
+    },
+    "entity": "Partnership #38444",
+    "bank": "Crytpo Bank #9",
+    "truth": false
+   },
+   {
+    "account": "126:813426341",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 39029.99143964849
+    },
+    "entity": "Country #1",
+    "bank": "Crytpo Bank #5",
+    "truth": false
+   },
+   {
+    "account": "25981:80C833F30",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-08",
+    "metrics": {
+     "round_trip": 25304.84
+    },
+    "entity": "Sole Proprietorship #53977",
+    "bank": "Bank of Helena",
+    "truth": false
+   },
+   {
+    "account": "23691:8021353D0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 19978.650053025307
+    },
+    "entity": "Sole Proprietorship #23554",
+    "bank": "Spain Bank #81",
+    "truth": true
+   },
+   {
+    "account": "48309:811C599A0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 19758.47087859371
+    },
+    "entity": "Sole Proprietorship #979",
+    "bank": "Saudi Arabia Bank #24",
+    "truth": true
+   },
+   {
+    "account": "15231:80266F880",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 19727.384527553997
+    },
+    "entity": "Sole Proprietorship #23807",
+    "bank": "Finland Bank #109",
+    "truth": true
+   },
+   {
+    "account": "148350:811FFF630",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 19255.95428269754
+    },
+    "entity": "Partnership #44602",
+    "bank": "Saudi Arabia Bank #10",
+    "truth": true
+   },
+   {
+    "account": "21575:800EC1750",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-05",
+    "metrics": {
+     "round_trip": 17441.4
+    },
+    "entity": "Corporation #52212",
+    "bank": "First Bank of the North",
+    "truth": true
+   },
+   {
+    "account": "150240:812D22980",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 17321.52971096311
+    },
+    "entity": "Corporation #5724",
+    "bank": "Saudi Arabia Bank #68",
+    "truth": true
+   },
+   {
+    "account": "249176:812A70ED0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-04",
+    "metrics": {
+     "round_trip": 17253.355042095624
+    },
+    "entity": "Corporation #36539",
+    "bank": "Saudi Arabia Bank #16",
+    "truth": true
+   },
+   {
+    "account": "50528:812D0C600",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-03",
+    "metrics": {
+     "round_trip": 16851.702192987137
+    },
+    "entity": "Partnership #10167",
+    "bank": "Saudi Arabia Bank #37",
+    "truth": true
+   },
+   {
+    "account": "222:812D127D0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-06",
+    "metrics": {
+     "round_trip": 16496.2677865391
+    },
+    "entity": "Sole Proprietorship #6218",
+    "bank": "Saudi Arabia Bank #5",
+    "truth": true
+   },
+   {
+    "account": "50202:812D129C0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-03",
+    "metrics": {
+     "round_trip": 16496.2677865391
+    },
+    "entity": "Sole Proprietorship #38424",
+    "bank": "Saudi Arabia Bank #76",
+    "truth": true
+   },
+   {
+    "account": "220888:80EBD88F0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-04",
+    "metrics": {
+     "round_trip": 16392.89894924205
+    },
+    "entity": "Sole Proprietorship #26164",
+    "bank": "Spain Bank #171",
+    "truth": true
+   },
+   {
+    "account": "49365:812A09D40",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-02",
+    "metrics": {
+     "round_trip": 15904.358745624178
+    },
+    "entity": "Corporation #36539",
+    "bank": "Saudi Arabia Bank #25",
+    "truth": true
+   },
+   {
+    "account": "1665:801C602A0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-03",
+    "metrics": {
+     "round_trip": 15519.662485632813
+    },
+    "entity": "Sole Proprietorship #24575",
+    "bank": "Savings Bank of Los Angeles",
+    "truth": true
+   },
+   {
+    "account": "113779:805B57830",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-07",
+    "metrics": {
+     "round_trip": 15347.67
+    },
+    "entity": "Partnership #10090",
+    "bank": "First Bank of Arkadelphia",
+    "truth": false
+   },
+   {
+    "account": "222:811B83280",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-02",
+    "metrics": {
+     "round_trip": 14374.802079919757
+    },
+    "entity": "Corporation #36630",
+    "bank": "Saudi Arabia Bank #5",
+    "truth": true
+   },
+   {
+    "account": "119:812A09CF0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 14112.83359027828
+    },
+    "entity": "Sole Proprietorship #15931",
+    "bank": "Israel Bank #6",
+    "truth": true
+   },
+   {
+    "account": "223:811A65E30",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-02",
+    "metrics": {
+     "round_trip": 14109.130676460702
+    },
+    "entity": "Sole Proprietorship #10602",
+    "bank": "Saudi Arabia Bank #4",
+    "truth": true
+   },
+   {
+    "account": "5425:807982750",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-10",
+    "metrics": {
+     "round_trip": 13845.851850232066
+    },
+    "entity": "Sole Proprietorship #25649",
+    "bank": "Germany Bank #536",
+    "truth": true
+   },
+   {
+    "account": "121:8000E1590",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-05",
+    "metrics": {
+     "round_trip": 13643.677875241134
+    },
+    "entity": "Corporation #11758",
+    "bank": "Saudi Arabia Bank #6",
+    "truth": true
+   },
+   {
+    "account": "223:8119F8CC0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-05",
+    "metrics": {
+     "round_trip": 13643.677875241134
+    },
+    "entity": "Sole Proprietorship #16903",
+    "bank": "Saudi Arabia Bank #4",
+    "truth": true
+   },
+   {
+    "account": "49508:812A70E80",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-01",
+    "metrics": {
+     "round_trip": 13463.557376980005
+    },
+    "entity": "Partnership #41526",
+    "bank": "Saudi Arabia Bank #28",
+    "truth": true
+   },
+   {
+    "account": "217096:8062E09A0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-05",
+    "metrics": {
+     "round_trip": 13425.809847368802
+    },
+    "entity": "Corporation #31657",
+    "bank": "Russia Bank #19",
+    "truth": true
+   },
+   {
+    "account": "223:811EDA940",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-04",
+    "metrics": {
+     "round_trip": 13102.641911634242
+    },
+    "entity": "Partnership #38226",
+    "bank": "Saudi Arabia Bank #4",
+    "truth": true
+   },
+   {
+    "account": "119:81235E8B0",
+    "rules": [
+     "round_trip"
+    ],
+    "first": "2022-09-04",
+    "metrics": {
+     "round_trip": 12829.951233818323
+    },
+    "entity": "Sole Proprietorship #45578",
+    "bank": "Israel Bank #6",
+    "truth": true
+   }
+  ],
+  "below_the_line": [
+   {
+    "rule": "funnel",
+    "threshold": 6,
+    "below": 5,
+    "alerts": 1008,
+    "true": 44,
+    "precision": 0.0437,
+    "recall": 0.0069,
+    "schemes": 55,
+    "scheme_coverage": 0.1486
+   },
+   {
+    "rule": "round_trip",
+    "threshold": 5000,
+    "below": 2500,
+    "alerts": 1130,
+    "true": 102,
+    "precision": 0.0903,
+    "recall": 0.016,
+    "schemes": 18,
+    "scheme_coverage": 0.0486
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+data/raw/
+data/*.duckdb*
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
