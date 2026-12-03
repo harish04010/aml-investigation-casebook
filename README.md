@@ -4,6 +4,8 @@ Transaction-monitoring rules tuned to what an investigations team can actually w
 
 **Live:** https://aml-investigation-casebook.vercel.app · part of [Harish Gopu's portfolio](https://harish04010-portfolio.vercel.app)
 
+The page is a guided, plain-language walk-through for readers with no banking background, with technical detail in expandable sections. Illustrations were generated for the page.
+
 ![The casebook](docs/hero.png)
 
 ## What's in it

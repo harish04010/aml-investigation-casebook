@@ -4,58 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AML Investigation Casebook</title>
-<meta name="description" content="Transaction-monitoring rules tuned to analyst capacity, and four anti-money-laundering investigations worked end to end on IBM's synthetic AML dataset.">
+<meta name="description" content="A plain-language walk-through: how a bank spots money laundering in five million payments, and four alarms investigated from first flag to final decision.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Quiet-luxury palette: ivory paper, leather browns, one burnt-orange accent used sparingly. Spacing on a 4px scale. */
+/* Quiet-luxury palette: ivory paper, leather browns, one burnt-orange accent. Spacing on a 4px scale. */
 :root{--paper:#f6f1e7;--surface:#fbf8f2;--ink:#2b2118;--soft:#6e5f50;--faint:#9c8c7a;--rule:#ddd2c1;--hair:#e8dfd1;
---saddle:#7a4a2a;--orange:#d9601a;--orange-soft:#f3dccb;--sage:#5f7559;--sage-soft:#e1e7dc;--focus:#2563eb;color-scheme:light}
+--saddle:#7a4a2a;--orange:#d9601a;--orange-soft:#f3dccb;--sage:#5f7559;--sage-soft:#e1e7dc;--plate:#f7d7ac;--focus:#2563eb;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#17120e;--surface:#1f1914;--ink:#efe7da;--soft:#b8a894;--faint:#8a7b69;--rule:#3a3027;--hair:#2c241e;
---saddle:#c48a5f;--orange:#ef7a33;--orange-soft:#3a2416;--sage:#9cb595;--sage-soft:#22291f;--focus:#7aa7ff;color-scheme:dark}}
+--saddle:#c48a5f;--orange:#ef7a33;--orange-soft:#3a2416;--sage:#9cb595;--sage-soft:#22291f;--plate:#e9caa0;--focus:#7aa7ff;color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#17120e;--surface:#1f1914;--ink:#efe7da;--soft:#b8a894;--faint:#8a7b69;--rule:#3a3027;--hair:#2c241e;
---saddle:#c48a5f;--orange:#ef7a33;--orange-soft:#3a2416;--sage:#9cb595;--sage-soft:#22291f;--focus:#7aa7ff;color-scheme:dark}
+--saddle:#c48a5f;--orange:#ef7a33;--orange-soft:#3a2416;--sage:#9cb595;--sage-soft:#22291f;--plate:#e9caa0;--focus:#7aa7ff;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:300 16.5px/1.7 "Jost",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 17px/1.75 "Jost",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--saddle);text-underline-offset:3px;text-decoration-thickness:1px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+b,strong{font-weight:500}
 .serif{font-family:"Cormorant Garamond",Georgia,serif}
 .caps{font-size:.72rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
 .num{font-variant-numeric:tabular-nums lining-nums}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--orange);width:0;z-index:20}
 .back{border-bottom:1px solid var(--hair);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
 .back a{display:block;max-width:1120px;margin:0 auto;padding:12px 24px;color:var(--soft);text-decoration:none}
 .back a:hover{color:var(--ink)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header.hero{padding:88px 0 56px;text-align:center;border-bottom:1px solid var(--rule)}
-.mark{display:inline-block;width:10px;height:10px;background:var(--orange);margin-bottom:24px}
-h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(2.6rem,6.4vw,4.6rem);line-height:1.02;letter-spacing:-.01em;margin:16px 0 20px}
+.narrow{max-width:700px}
+/* hero */
+header.hero{padding:72px 0 40px;text-align:center}
+.mark{display:inline-block;width:10px;height:10px;background:var(--orange);margin-bottom:20px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(2.8rem,7vw,5rem);line-height:1;letter-spacing:-.01em;margin:14px 0 22px}
 h1 em{font-style:italic;color:var(--saddle)}
-.lede{max-width:680px;margin:0 auto;font-size:1.12rem;color:var(--soft)}
-nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--hair)}
-nav.toc ol{list-style:none;margin:0 auto;padding:0 24px;max-width:1120px;display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
-nav.toc a{display:block;padding:14px 0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);text-decoration:none;white-space:nowrap;border-bottom:1px solid transparent}
+.lede{max-width:640px;margin:0 auto;font-size:1.15rem;color:var(--soft)}
+.plate{background:var(--plate);border:1px solid var(--rule);overflow:hidden}
+.plate img{display:block;width:100%;height:auto}
+.hero .plate{max-width:760px;margin:44px auto 0}
+.breath{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:56px 0 0;text-align:left}
+.breath div{padding:28px 24px;border-left:1px solid var(--hair)}
+.breath div:first-child{border-left:0}
+.breath .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.2rem;line-height:1;color:var(--orange)}
+.breath b{display:block;margin:8px 0 4px;font-size:1.02rem}
+.breath span{color:var(--soft);font-size:.95rem}
+@media (max-width:760px){.breath{grid-template-columns:1fr}.breath div{border-left:0;border-top:1px solid var(--hair)}.breath div:first-child{border-top:0}}
+.begin{display:inline-block;margin-top:40px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--orange);padding-bottom:4px}
+.begin small{display:block;letter-spacing:.06em;text-transform:none;color:var(--faint);font-size:.8rem;margin-top:6px;border:0}
+/* steps */
+nav.toc{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 93%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+nav.toc ol{list-style:none;margin:0 auto;padding:0 24px;max-width:1120px;display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav.toc a{display:block;padding:14px 0;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);text-decoration:none;white-space:nowrap;border-bottom:1px solid transparent}
 nav.toc a:hover,nav.toc a.on{color:var(--ink);border-bottom-color:var(--orange)}
-section.chapter{padding:88px 0 8px}
-.chapter-head{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:baseline;margin-bottom:40px}
+section.step{padding:96px 0 16px}
+.step-head{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:baseline;margin-bottom:36px}
 .roman{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.6rem;color:var(--orange);line-height:1}
-h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(1.9rem,3.6vw,2.6rem);line-height:1.1;margin:0 0 12px}
-.intro{color:var(--soft);max-width:720px;margin:0}
-@media (max-width:720px){.chapter-head{grid-template-columns:1fr;gap:4px}.roman{font-size:2rem}}
+.step-head .caps{margin:0 0 6px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(2rem,4vw,2.8rem);line-height:1.08;margin:0}
+@media (max-width:720px){.step-head{grid-template-columns:1fr;gap:4px}.roman{font-size:2rem}}
 h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.2;margin:0 0 8px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:56px 0 0}
-.kpi{padding:28px 20px;text-align:center;border-left:1px solid var(--hair)}
-.kpi:first-child{border-left:0}
-.kpi b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:2.7rem;line-height:1;margin-bottom:10px}
-.kpi b.accent{color:var(--orange)}
-.kpi span{font-size:.86rem;color:var(--soft);display:block;max-width:220px;margin:0 auto;line-height:1.5}
-@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi{border-top:1px solid var(--hair)}.kpi:nth-child(-n+2){border-top:0}}
+.prose p{margin:0 0 18px}
+.prose p.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55rem;line-height:1.45;color:var(--ink)}
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+@media (max-width:860px){.side{grid-template-columns:1fr;gap:32px}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:48px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr;gap:40px}}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr;gap:36px}}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink);margin-top:40px}
+.cards3 div{padding:24px 24px 24px 0}
+.cards3 div+div{padding-left:24px;border-left:1px solid var(--hair)}
+.cards3 .caps{color:var(--orange)}
+@media (max-width:760px){.cards3{grid-template-columns:1fr}.cards3 div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:40px 0}
+.stat div{padding:28px 20px;text-align:center;border-left:1px solid var(--hair)}
+.stat div:first-child{border-left:0}
+.stat b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:2.6rem;line-height:1;margin-bottom:10px}
+.stat span{font-size:.9rem;color:var(--soft)}
+@media (max-width:700px){.stat{grid-template-columns:1fr}.stat div{border-left:0;border-top:1px solid var(--hair)}.stat div:first-child{border-top:0}}
+.band{background:var(--orange);color:#fff7ee;margin:64px 0;padding:72px 0;text-align:center}
+.band p{max-width:820px;margin:0 auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.3}
+.band .caps{color:#fff7ee;opacity:.85;margin-bottom:20px;font-family:"Jost",sans-serif}
 .finding{border-top:1px solid var(--ink);padding-top:20px}
 .finding p{color:var(--soft);font-size:.95rem;margin:0 0 16px}
-.figure-note{font-size:.78rem;color:var(--faint);margin-top:10px}
+.figure-note{font-size:.8rem;color:var(--faint);margin-top:10px}
 svg{display:block;width:100%;height:auto;overflow:visible}
 .ax{fill:var(--faint);font:400 10.5px "Jost",sans-serif}
 .lbl{fill:var(--ink);font:400 11px "Jost",sans-serif}
@@ -66,175 +94,251 @@ td{padding:11px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums lining-nums}
 tr.pick td{background:var(--orange-soft)}
 .scroll{overflow-x:auto}
-.rules{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--rule)}
-.rule{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:40px;padding:36px 0;border-bottom:1px solid var(--rule)}
-@media (max-width:860px){.rule{grid-template-columns:1fr;gap:16px}}
-.rule .flag{color:var(--soft);font-size:.95rem;margin:4px 0 12px}
-.status{display:inline-block;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--rule);color:var(--soft)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid var(--ink)}
+.rule{padding:24px 20px 28px 0}
+.rule+.rule{padding-left:20px;border-left:1px solid var(--hair)}
+@media (max-width:900px){.rule+.rule{padding-left:0;border-left:0;border-top:1px solid var(--hair)}}
+.rule p{color:var(--soft);font-size:.95rem;margin:0 0 14px}
+.status{display:inline-block;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--rule);color:var(--soft)}
 .status.on{border-color:var(--orange);color:var(--orange)}
-.seg{display:inline-flex;border:1px solid var(--rule);margin:0 0 28px;flex-wrap:wrap}
-.seg button{font:inherit;font-size:.78rem;letter-spacing:.1em;padding:9px 16px;background:transparent;color:var(--soft);border:0;border-left:1px solid var(--rule);cursor:pointer}
+.why{font-size:.85rem;color:var(--faint);margin-top:10px;line-height:1.55}
+details.tech{margin-top:40px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+details.tech>summary{cursor:pointer;padding:18px 0;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between;color:var(--soft)}
+details.tech>summary::-webkit-details-marker{display:none}
+details.tech>summary::after{content:"+";font-size:1.2rem;color:var(--orange)}
+details.tech[open]>summary::after{content:"–"}
+details.tech .inner{padding:8px 0 32px}
+.seg{display:inline-flex;border:1px solid var(--rule);margin:0 0 24px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.78rem;letter-spacing:.08em;padding:9px 16px;background:transparent;color:var(--soft);border:0;border-left:1px solid var(--rule);cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.callout{border-left:2px solid var(--orange);padding:4px 0 4px 20px;color:var(--soft);font-size:.95rem;max-width:760px}
-.callout b{color:var(--ink);font-weight:500}
-.pill{display:inline-block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--rule);margin-right:4px;white-space:nowrap}
+.callout{border-left:2px solid var(--orange);padding:4px 0 4px 20px;color:var(--soft);font-size:.95rem}
+.callout b{color:var(--ink)}
+.pill{display:inline-block;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--rule);margin-right:4px;white-space:nowrap}
 .truth-yes{color:var(--orange)}.truth-no{color:var(--faint)}
 .hide-truth .truth-col{display:none}
-.toggle{display:inline-flex;align-items:center;gap:10px;font-size:.82rem;color:var(--soft);cursor:pointer;margin:0 0 16px}
-.cases-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:48px}
+.toggle{display:inline-flex;align-items:center;gap:10px;font-size:.88rem;color:var(--soft);cursor:pointer;margin:0 0 16px}
+ol.how{list-style:none;margin:0;padding:0;counter-reset:h}
+ol.how li{counter-increment:h;padding:14px 0 14px 48px;position:relative;border-bottom:1px solid var(--hair)}
+ol.how li::before{content:counter(h,upper-roman);position:absolute;left:0;top:12px;font-family:"Cormorant Garamond",Georgia,serif;color:var(--orange);font-size:1.25rem}
+ol.how b{display:block}
+ol.how span{color:var(--soft);font-size:.95rem}
+.endings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.endings div{padding:20px;border:1px solid var(--rule);background:var(--surface)}
+.endings .t{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+.endings .sar{color:var(--orange)}.endings .closed{color:var(--sage)}
+.endings p{margin:6px 0 0;font-size:.92rem;color:var(--soft)}
+@media (max-width:600px){.endings{grid-template-columns:1fr}}
+/* cases */
+.cases-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:56px 0 48px}
 .cases-nav button{font:inherit;text-align:left;background:transparent;border:0;border-left:1px solid var(--hair);padding:20px;cursor:pointer;color:var(--ink)}
 .cases-nav button:first-child{border-left:0}
 .cases-nav button[aria-selected="true"]{background:var(--surface);box-shadow:inset 0 -2px 0 var(--orange)}
 .cases-nav .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.2rem;line-height:1.2;display:block;margin-top:6px}
-.cases-nav .d{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+.cases-nav .d{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
 .d.sar{color:var(--orange)}.d.closed{color:var(--sage)}
 @media (max-width:860px){.cases-nav{grid-template-columns:1fr 1fr}.cases-nav button:nth-child(3){border-left:0}.cases-nav button{border-top:1px solid var(--hair)}}
-.dossier-head{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:48px;margin-bottom:48px}
+.dossier-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:48px;margin-bottom:40px;align-items:start}
 @media (max-width:860px){.dossier-head{grid-template-columns:1fr;gap:24px}}
-.dossier-head h3{font-size:clamp(1.8rem,3.4vw,2.4rem);font-weight:500}
-.disp{display:inline-block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
+.dossier-head h3{font-size:clamp(1.9rem,3.4vw,2.5rem);font-weight:500}
+.disp{display:inline-block;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;padding:6px 12px;margin-bottom:16px}
 .disp.sar{background:var(--orange);color:#fff}.disp.closed{background:var(--sage-soft);color:var(--sage)}
 .card{background:var(--surface);border:1px solid var(--hair);padding:24px}
 dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:.88rem}
 dl.kv dt{color:var(--soft)}dl.kv dd{margin:0}
-.facts td:first-child{color:var(--soft);width:34%}
-ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-bottom:1px solid var(--hair);font-size:.95rem}
-ol.steps li::before{content:counter(s,upper-roman);position:absolute;left:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--orange);font-size:1.1rem}
-.flags{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-@media (max-width:720px){.flags{grid-template-columns:1fr}}
-.flags div{padding:16px 0;border-bottom:1px solid var(--hair)}
-.flags b{display:block;font-weight:500;margin-bottom:2px}
-.flags span{color:var(--soft);font-size:.92rem}
-.memo{background:var(--surface);border:1px solid var(--rule);padding:48px clamp(24px,6vw,72px);position:relative;margin-top:24px}
+.chapter{display:grid;grid-template-columns:200px 1fr;gap:32px;padding:28px 0;border-top:1px solid var(--rule)}
+.chapter>.caps{padding-top:6px}
+@media (max-width:760px){.chapter{grid-template-columns:1fr;gap:8px}}
+.facts td:first-child{color:var(--soft);width:36%}
+.flags div{padding:12px 0;border-bottom:1px solid var(--hair)}
+.flags div:last-child{border-bottom:0}
+.flags b{display:block}
+.flags span{color:var(--soft);font-size:.95rem}
+.verdict{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.45rem;line-height:1.45;margin:0}
+.memo{background:var(--surface);border:1px solid var(--rule);padding:44px clamp(24px,6vw,72px);position:relative}
 .memo::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--orange)}
-.memo .serif{font-size:1.18rem;line-height:1.75}
-.memo p{margin:0 0 18px}
-.memo .training{font-family:"Jost",sans-serif;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:24px}
-details.reveal{margin-top:32px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
-details.reveal summary{cursor:pointer;padding:18px 0;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
-details.reveal summary::-webkit-details-marker{display:none}
-details.reveal summary::after{content:"+";font-size:1.2rem;color:var(--orange)}
-details.reveal[open] summary::after{content:"–"}
-details.reveal .inner{padding:0 0 24px}
-.sub-h{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
-.verdict{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.3rem}
+.memo p{margin:0 0 18px;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.18rem;line-height:1.75}
+.memo .training{font-family:"Jost",sans-serif;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
+.reveal-btn{font:inherit;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;background:transparent;border:1px solid var(--ink);color:var(--ink);padding:10px 18px;cursor:pointer}
+.reveal-btn:hover{background:var(--ink);color:var(--paper)}
+.answer{margin-top:16px}
+ul.lessons{list-style:none;padding:0;margin:0;border-top:1px solid var(--ink)}
+ul.lessons li{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--hair)}
+ul.lessons .k{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;color:var(--orange);line-height:1}
+ul.lessons b{display:block;margin-bottom:2px}
+ul.lessons span{color:var(--soft);font-size:.95rem}
 ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:8px}
-footer{margin-top:96px;padding:40px 0 64px;border-top:1px solid var(--rule);text-align:center;color:var(--faint);font-size:.82rem}
-footer .mark{margin-bottom:12px}
-.themebtn{font:inherit;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;background:transparent;border:1px solid var(--rule);color:var(--soft);padding:6px 12px;cursor:pointer}
+.next{display:block;margin-top:48px;text-align:right;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);text-decoration:none}
+.next:hover{color:var(--ink)}
+.next em{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:1.25rem;color:var(--ink)}
+footer{margin-top:96px;padding:48px 0 72px;border-top:1px solid var(--rule);text-align:center;color:var(--soft)}
+footer h2{margin-bottom:16px;color:var(--ink)}
+.themebtn{font:inherit;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;background:transparent;border:1px solid var(--rule);color:var(--soft);padding:6px 12px;cursor:pointer;margin-top:24px}
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <div class="back"><a href="https://harish04010-portfolio.vercel.app">← Harish Gopu · Portfolio</a></div>
 
 <header class="hero">
   <div class="wrap">
     <span class="mark" aria-hidden="true"></span>
-    <p class="caps">Financial crimes · Transaction monitoring and investigation</p>
-    <h1>The AML <em>Investigation</em> Casebook</h1>
-    <p class="lede">Five million transactions, monitoring rules tuned to what an investigations team can actually work, and four alerts followed from first flag to final decision, two of them to a Suspicious Activity Report.</p>
-    <div class="kpis num" id="kpis"></div>
+    <p class="caps">A portfolio project by Harish Gopu</p>
+    <h1>How a bank catches <em>dirty money</em></h1>
+    <p class="lede">I built a working version of the system banks use to spot money laundering, then played the investigator on four of its alarms. This page walks you through all of it, one step at a time. No banking background needed.</p>
+    <div class="plate"><img src="img/detective.webp" width="1400" height="930" alt="Illustration of a detective studying a long ribbon of bank receipts through a magnifying glass"></div>
+    <div class="breath">
+      <div><span class="n">1</span><b>The data</b><span id="breath1"></span></div>
+      <div><span class="n">2</span><b>The alarms</b><span>Rules that raise a flag when money behaves suspiciously, set so a small team isn't buried in false alarms.</span></div>
+      <div><span class="n">3</span><b>The investigations</b><span>Four alarms looked into the way a bank analyst would, each ending in a decision and a written report.</span></div>
+    </div>
+    <a class="begin" href="#what">Begin the tour ↓<small>About five minutes</small></a>
   </div>
 </header>
 
-<nav class="toc" aria-label="Sections"><ol>
-  <li><a href="#data">I · The data</a></li><li><a href="#rules">II · Rules</a></li><li><a href="#tuning">III · Tuning</a></li>
-  <li><a href="#queue">IV · Alert queue</a></li><li><a href="#cases">V · Case files</a></li><li><a href="#method">VI · Method</a></li>
+<nav class="toc" aria-label="Steps"><ol>
+  <li><a href="#what">I · What it is</a></li><li><a href="#problem">II · The problem</a></li><li><a href="#alarms">III · The alarms</a></li>
+  <li><a href="#tuning">IV · Too many alarms</a></li><li><a href="#cases">V · The investigations</a></li><li><a href="#learned">VI · What I learned</a></li>
 </ol></nav>
 
 <main class="wrap">
-<section class="chapter" id="data">
-  <div class="chapter-head"><div class="roman">I</div><div>
-    <h2>The data, and three things it taught me first</h2>
-    <p class="intro" id="data-intro"></p></div></div>
-  <div class="grid3">
-    <div class="finding"><p class="caps">Finding one</p><h3>Payment type is a trap</h3>
+<!-- I -->
+<section class="step" id="what">
+  <div class="step-head"><div class="roman">I</div><div><p class="caps">Step one</p><h2>First, what is money laundering?</h2></div></div>
+  <div class="side">
+    <div class="prose">
+      <p class="big">Criminals end up with money they can't explain. Laundering is moving that money around until it looks like it came from somewhere honest.</p>
+      <p>It rarely looks dramatic. It looks like ordinary payments between ordinary-sounding businesses, just arranged in patterns that don't make sense when you look closely. Every laundering scheme does three things:</p>
+    </div>
+    <div class="plate"><img src="img/laundering.webp" width="1400" height="930" loading="lazy" alt="Illustration of dirty banknotes going into a washing machine and coming out clean on a clothesline"></div>
+  </div>
+  <div class="cards3">
+    <div><p class="caps">1 · Put it in</p><h3>Placement</h3><p style="color:var(--soft);margin:0">The dirty money gets into a bank account, often split into smaller deposits so nothing stands out.</p></div>
+    <div><p class="caps">2 · Move it around</p><h3>Layering</h3><p style="color:var(--soft);margin:0">It's passed between accounts, banks and currencies until the trail back to the crime is hard to follow.</p></div>
+    <div><p class="caps">3 · Take it out</p><h3>Integration</h3><p style="color:var(--soft);margin:0">It comes back out looking legitimate: a business payment, a property purchase, a transfer abroad.</p></div>
+  </div>
+  <a class="next" href="#problem">Next · <em>why it's so hard to spot</em></a>
+</section>
+
+<!-- II -->
+<section class="step" id="problem">
+  <div class="step-head"><div class="roman">II</div><div><p class="caps">Step two</p><h2>The bank's problem: a needle in a haystack</h2></div></div>
+  <div class="narrow prose"><p class="big" id="haystack"></p>
+    <p>No person could read that many payments, so banks use <b>monitoring rules</b>: automatic checks that raise an alarm when an account behaves in a way laundering often does. A person then looks at each alarm. That's the whole system this project rebuilds.</p></div>
+  <div class="stat num" id="stats"></div>
+  <div class="narrow prose">
+    <p><b>Where the data comes from.</b> Real laundering records are confidential by law, so nobody can publish them. Instead I used a dataset built by IBM researchers: a simulated banking world with half a million accounts, where the computer knows exactly which payments are laundering. That gives an answer key to check my work against, which a real bank never has.</p>
+    <p>Before writing a single alarm, I spent time just looking at the data. Three things stood out:</p>
+  </div>
+  <div class="grid3" style="margin-top:32px">
+    <div class="finding"><p class="caps">Lesson one</p><h3>Don't trust the obvious shortcut</h3>
       <p id="ach-text"></p><div id="ach-chart"></div>
-      <p class="figure-note">Share of laundering transactions vs share of all transactions, by payment type.</p></div>
-    <div class="finding"><p class="caps">Finding two</p><h3>There is no structuring here</h3>
-      <p>A structuring rule looks for cash kept just under the $10,000 reporting threshold. In this data, laundering is no more common just below $10,000 than just above it, so the rule has nothing to find.</p>
-      <div id="struct-chart"></div><p class="figure-note">Laundering rate by transaction size, $5,000 to $15,000.</p></div>
-    <div class="finding"><p class="caps">Finding three</p><h3>A few accounts run many schemes</h3>
-      <p id="hub-text"></p><div id="hub-chart"></div><p class="figure-note">Accounts appearing in the most laundering schemes.</p></div>
+      <p class="figure-note">Share of laundering vs share of all payments, by payment type.</p></div>
+    <div class="finding"><p class="caps">Lesson two</p><h3>One classic trick isn't here</h3>
+      <p>"Structuring" means keeping cash deposits just under $10,000, the amount that triggers a government report. In this data, laundering is no more common just below $10,000 than just above it, so a rule for it would find nothing.</p>
+      <div id="struct-chart"></div><p class="figure-note">How often payments are laundering, by size. The $9–10k bar is highlighted.</p></div>
+    <div class="finding"><p class="caps">Lesson three</p><h3>A few accounts run many schemes</h3>
+      <p id="hub-text"></p><div id="hub-chart"></div><p class="figure-note">Accounts that appear in the most laundering schemes.</p></div>
   </div>
+  <a class="next" href="#alarms">Next · <em>building the alarms</em></a>
 </section>
 
-<section class="chapter" id="rules">
-  <div class="chapter-head"><div class="roman">II</div><div>
-    <h2>Five monitoring rules, each named for the red flag it looks for</h2>
-    <p class="intro">Each rule alerts on an account, the unit an investigator opens a case on, and looks at activity in a rolling window. Every threshold was swept and scored against IBM's labels. The highlighted row is the threshold chosen in tuning.</p></div></div>
-  <div class="rules" id="rule-list"></div>
+<!-- III -->
+<section class="step" id="alarms">
+  <div class="step-head"><div class="roman">III</div><div><p class="caps">Step three · Part one of the project</p><h2>Five alarms, each listening for one warning sign</h2></div></div>
+  <div class="narrow prose"><p>Each alarm watches one account at a time over a few days, because an account is what an investigator opens a case on. Each one is named after a warning sign, or "red flag", that investigators are trained to recognize.</p></div>
+  <div class="rules" id="rule-cards"></div>
+  <details class="tech"><summary>For the technical reader: every setting I tested</summary><div class="inner">
+    <p style="color:var(--soft);font-size:.95rem">Each threshold was swept and scored against IBM's labels. <b>Precision</b> is the share of alarmed accounts that really involve laundering; <b>schemes</b> counts the laundering schemes with at least one alarmed account. The highlighted row is the setting chosen in step four.</p>
+    <div id="rule-tables"></div></div></details>
+  <a class="next" href="#tuning">Next · <em>the problem with too many alarms</em></a>
 </section>
 
-<section class="chapter" id="tuning">
-  <div class="chapter-head"><div class="roman">III</div><div>
-    <h2>Tuning to what a team can work</h2>
-    <p class="intro" id="tuning-intro"></p></div></div>
-  <div class="seg" role="group" aria-label="Alert budget" id="budgets"></div>
-  <div class="grid2">
-    <div><div id="tuning-chart"></div><p class="figure-note">Share of laundering schemes reached, by alert budget. Tuned on the first period, checked on the second.</p></div>
-    <div id="tuning-detail" class="scroll"></div>
-  </div>
-  <p class="sub-h">Below the line</p>
-  <div class="grid2"><div id="btl" class="scroll"></div>
-    <div class="callout"><b>Why structuring stays switched off here, and why it wouldn't at a bank.</b> The search turned the structuring rule off at every budget because this data contains no structuring. A real bank couldn't retire it on that basis: regulators expect every risk in the institution's risk assessment to be monitored, so the rule would stay on at a conservative threshold with its alert volume budgeted.</div></div>
-</section>
-
-<section class="chapter" id="queue">
-  <div class="chapter-head"><div class="roman">IV</div><div>
-    <h2>The alert queue</h2>
-    <p class="intro" id="queue-intro"></p></div></div>
-  <div class="grid2">
-    <div><p class="caps" style="margin-bottom:12px">Schemes reached, by type</p><div id="coverage-chart"></div></div>
-    <div><p class="caps" style="margin-bottom:12px">By rule</p><div class="scroll"><table class="num" id="rule-table"></table></div>
-      <p class="figure-note">Precision is the share of alerted accounts that IBM labels as involved in laundering.</p></div>
-  </div>
-  <p class="sub-h">Highest-priority alerts</p>
-  <label class="toggle"><input type="checkbox" id="truth-toggle"> Show IBM's label (an investigator wouldn't have it)</label>
-  <div class="scroll hide-truth" id="queue-wrap"><table class="num" id="queue-table"></table></div>
-</section>
-
-<section class="chapter" id="cases">
-  <div class="chapter-head"><div class="roman">V</div><div>
-    <h2>Four case files</h2>
-    <p class="intro">Each alert worked the way an investigator would: profile, transactions, counterparties and linked accounts, then a decision. Decisions were written from the evidence alone. IBM's label is sealed at the bottom of each file. Cases were chosen from the queue to show a range of outcomes.</p></div></div>
-  <div class="cases-nav" role="tablist" id="case-tabs"></div>
-  <article id="dossier" aria-live="polite"></article>
-</section>
-
-<section class="chapter" id="method">
-  <div class="chapter-head"><div class="roman">VI</div><div>
-    <h2>Method and limits</h2></div></div>
-  <div class="grid2">
-    <div>
-      <p class="caps">How it was built</p>
-      <ul class="plain">
-        <li>IBM's HI-Small dataset loaded into DuckDB with every column as text, as in IBM's reference code, so bank IDs keep their leading zeros.</li>
-        <li>An account is its bank plus its account number. The accounts file writes bank IDs without leading zeros, so the key strips them on both sides; before that fix, almost no account joined to its owner.</li>
-        <li>Amounts in fifteen currencies converted to dollars at rates measured from the data's own cross-currency transfers.</li>
-        <li>Rules scored by alerts, precision and laundering schemes reached, then tuned on September 1–5 and tested on September 6 onward.</li>
-        <li>Testing first scored each account by its first alert date only, which hid hubs that kept firing in the test period. Counting every alert date fixed it.</li>
-      </ul>
-    </div>
-    <div>
-      <p class="caps">Limits</p>
-      <ul class="plain">
-        <li><b>The data is synthetic.</b> Real labeled laundering data isn't public, because suspicious activity reports are confidential by law. IBM's generator is the closest standard.</li>
-        <li><b>"Schemes reached" depends on hubs.</b> Catching one hub account opens many schemes at once, which is realistic but flatters the count.</li>
-        <li><b>The case files are training exercises.</b> Entities are fictional, the SAR narratives aren't real filings, and cases were picked to show a range of outcomes.</li>
-        <li><b>No customer due diligence data.</b> A real investigation would also use KYC records, occupation, expected activity and adverse media.</li>
-      </ul>
-      <p class="caps" style="margin-top:32px">Source</p>
-      <p style="font-size:.9rem;color:var(--soft)">Altman et al., "Realistic Synthetic Financial Transactions for Anti-Money Laundering Models," NeurIPS 2023. Data: <a href="https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml">IBM Transactions for Anti Money Laundering</a> (CDLA-Sharing 1.0). Parsing follows <a href="https://github.com/IBM/Multi-GNN">IBM/Multi-GNN</a>.</p>
-    </div>
+<!-- IV -->
+<section class="step" id="tuning">
+  <div class="step-head"><div class="roman">IV</div><div><p class="caps">Step four</p><h2>Too many alarms is its own problem</h2></div></div>
+  <div class="narrow prose">
+    <p class="big">Think of a smoke alarm that goes off every time you make toast. Soon nobody checks it, and the real fire gets missed.</p>
+    <p>Set the rules too loose and a bank's team drowns in alarms. Set them too strict and laundering slips through. So I worked backwards from the team: <span id="budget-text"></span></p>
+    <p>I tried every combination of settings on the first five days of data and kept the one that caught the most laundering schemes within that limit. Then, the honest test: I ran those settings on the later days, which they had never seen.</p>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span class="mark" aria-hidden="true"></span><p>Harish Gopu · <a href="https://github.com/harish04010/aml-investigation-casebook">Source on GitHub</a> · Python, DuckDB, SQL</p>
-  <button class="themebtn" id="themebtn" type="button">Switch light / dark</button></div></footer>
+<div class="band"><div class="wrap"><p class="caps">The result</p><p id="band-text"></p></div></div>
+
+<main class="wrap">
+<section style="padding:0">
+  <div class="grid2">
+    <div><div id="tuning-chart"></div><p class="figure-note">Share of laundering schemes caught at different alarm limits. The solid line is the honest test on unseen days.</p></div>
+    <div class="prose"><p><b>What the alarm queue looks like.</b> At these settings the system raises <span id="queue-n"></span> alarms across the whole period. They're sorted so the strongest signals come first. Below are the top ten. You can switch on the answer key to see which were really laundering, something a real investigator never gets to see.</p></div>
+  </div>
+  <label class="toggle" style="margin-top:24px"><input type="checkbox" id="truth-toggle"> Show the answer key</label>
+  <div class="scroll hide-truth" id="queue-wrap"><table class="num" id="queue-table"></table></div>
+  <details class="tech"><summary>For the technical reader: tuning, testing and the "below the line" check</summary><div class="inner">
+    <div class="seg" role="group" aria-label="Alert budget" id="budgets"></div>
+    <div class="grid2"><div class="scroll" id="tuning-detail"></div><div class="scroll" id="btl"></div></div>
+    <div class="grid2" style="margin-top:32px"><div><p class="caps" style="margin-bottom:12px">Schemes caught, by laundering pattern</p><div id="coverage-chart"></div></div>
+      <div class="callout"><b>Why structuring stays off here, and why it wouldn't at a bank.</b> The search switched the structuring rule off at every limit because this data contains no structuring. A real bank couldn't retire it on that basis: regulators expect every known risk to be watched, so it would stay on at a careful setting.</div></div>
+  </div></details>
+  <a class="next" href="#cases">Next · <em>playing the investigator</em></a>
+</section>
+
+<!-- V -->
+<section class="step" id="cases">
+  <div class="step-head"><div class="roman">V</div><div><p class="caps">Step five · Part two of the project</p><h2>Playing the investigator</h2></div></div>
+  <div class="side">
+    <div>
+      <div class="prose"><p>An alarm is only a hunch. Someone has to look at it and decide. Here's how I worked each one, the same way a bank analyst does:</p></div>
+      <ol class="how">
+        <li><b>Read the alarm</b><span>Which rule fired, and on what?</span></li>
+        <li><b>Gather the facts</b><span>Who the customer is, every payment in and out, who they're paying, and what other accounts they hold.</span></li>
+        <li><b>Weigh it up</b><span>List the red flags, and just as carefully, any innocent explanation.</span></li>
+        <li><b>Decide and write it down</b><span>Report it or close it, with reasons someone else could check.</span></li>
+      </ol>
+    </div>
+    <div class="plate"><img src="img/desk.webp" width="1400" height="930" loading="lazy" alt="Illustration of an investigator's desk with a case folder, magnifying glass, coffee and photos joined by string"></div>
+  </div>
+  <div class="endings">
+    <div><span class="t sar">Ending one · Report it</span><p>File a <b>Suspicious Activity Report (SAR)</b>: a confidential write-up sent to FinCEN, the US government's financial crimes unit.</p></div>
+    <div><span class="t closed">Ending two · Close it</span><p>Explain why the activity is innocent, so the decision can be checked later. Most alarms end this way.</p></div>
+  </div>
+  <div class="narrow prose" style="margin-top:32px"><p>I picked four alarms from the queue: two that turned out to be laundering and two false alarms. I made each decision from the evidence alone, and only then checked the answer key. Pick a case:</p></div>
+  <div class="cases-nav" role="tablist" id="case-tabs"></div>
+  <article id="dossier" aria-live="polite"></article>
+  <a class="next" href="#learned">Next · <em>what I learned</em></a>
+</section>
+
+<!-- VI -->
+<section class="step" id="learned">
+  <div class="step-head"><div class="roman">VI</div><div><p class="caps">Step six</p><h2>What I learned, including what I got wrong</h2></div></div>
+  <ul class="lessons">
+    <li><span class="k">i</span><div><b>Two files disagreed about one number.</b><span>The payments file writes a bank as "010" and the customer file as "10". Until I noticed, almost no account matched its owner. Small data details can quietly break everything downstream.</span></div></li>
+    <li><span class="k">ii</span><div><b>A good-looking shortcut can be useless in real life.</b><span>Flagging one payment type would have scored brilliantly here and been worthless at a real bank, so I left it out on purpose.</span></div></li>
+    <li><span class="k">iii</span><div><b>My first test made the system look worse than it was.</b><span>I scored the later days using only each account's first alarm date, which hid accounts that kept alarming. Fixing my own measurement moved the result from about 15% to about half.</span></div></li>
+    <li><span class="k">iv</span><div><b>False alarms deserve as much care as real ones.</b><span>Cases C and D look suspicious on paper. Closing them well, with reasons, is most of an investigator's day.</span></div></li>
+    <li><span class="k">v</span><div><b>Know the limits.</b><span>The data is simulated, the cases are training exercises, and a real investigation would also use customer records, expected activity and news checks. The SAR reports here aren't real filings.</span></div></li>
+  </ul>
+  <details class="tech"><summary>For the technical reader: how it's built</summary><div class="inner">
+    <ul class="plain">
+      <li>IBM's HI-Small dataset (5.08M transactions) loaded into DuckDB, every column read as text as in IBM's reference code, so bank IDs keep their leading zeros. An account is bank plus account number.</li>
+      <li>Amounts in 15 currencies converted to US dollars at rates measured from the data's own cross-currency transfers.</li>
+      <li>Five account-level rules in SQL over rolling windows. Scored by alerts, precision and laundering schemes reached; tuned by exhaustive search under an alert budget on September 1–5 and tested on September 6 onward.</li>
+      <li>Case evidence (profile, linked accounts, transactions, daily flows, counterparties) is assembled by code, and every figure in the narratives is computed from it. Seven tests run on a small handmade dataset in IBM's file formats.</li>
+      <li>Python, DuckDB, SQL, pytest, GitHub Actions; a single static page with hand-drawn SVG charts. Illustrations generated for this page.</li>
+    </ul>
+    <p style="font-size:.9rem;color:var(--soft);margin-top:16px">Source: Altman et al., "Realistic Synthetic Financial Transactions for Anti-Money Laundering Models," NeurIPS 2023. Data: <a href="https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml">IBM Transactions for Anti Money Laundering</a> (CDLA-Sharing 1.0). Parsing follows <a href="https://github.com/IBM/Multi-GNN">IBM/Multi-GNN</a>.</p>
+  </div></details>
+</section>
+</main>
+
+<footer><div class="wrap narrow" style="margin:0 auto">
+  <span class="mark" aria-hidden="true"></span>
+  <h2>That's the whole project.</h2>
+  <p>Five million payments, five alarms tuned to what a real team can handle, and four investigations written up from first flag to final decision.</p>
+  <p style="font-size:.9rem"><a href="https://github.com/harish04010/aml-investigation-casebook">See the code on GitHub</a> · <a href="https://harish04010-portfolio.vercel.app">More projects by Harish Gopu</a></p>
+  <button class="themebtn" id="themebtn" type="button">Switch light / dark</button>
+</div></footer>
 
 <script>
 const fmt = n => Number(n).toLocaleString("en-US");
@@ -242,9 +346,25 @@ const usd = n => "$" + Math.round(n).toLocaleString("en-US");
 const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const $ = id => document.getElementById(id);
-const RULE_NAME = {funnel: "Funnel account", dispersal: "Rapid dispersal", pass_through: "Pass-through", round_trip: "Round-tripping", structuring: "Structuring"};
-const TYPO = {"FAN-OUT": "Fan-out · dispersal", "FAN-IN": "Fan-in · funnel", "CYCLE": "Cycle · round-trip", "GATHER-SCATTER": "Gather-scatter · layering",
+const RULE = {
+  funnel: {name: "Funnel account", plain: "Lots of strangers pay into one account, and the money quickly moves on."},
+  round_trip: {name: "Round trip", plain: "Money leaves an account and comes back to it a few days later, by way of someone else."},
+  dispersal: {name: "Rapid dispersal", plain: "One account suddenly pays lots of different people in a short burst."},
+  pass_through: {name: "Pass-through", plain: "Money arrives and leaves almost at once, at nearly the same total."},
+  structuring: {name: "Structuring", plain: "Repeated cash just under the $10,000 line that triggers a government report."},
+};
+const WHY_OFF = {dispersal: "Switched off in tuning: it raised many alarms but caught little the other two didn't.",
+  pass_through: "Switched off in tuning: mostly false alarms at every setting.",
+  structuring: "Switched off in tuning: this data contains no structuring (see lesson two)."};
+const TYPO = {"FAN-OUT": "Fan-out · dispersal", "FAN-IN": "Fan-in · funnel", "CYCLE": "Cycle · round trip", "GATHER-SCATTER": "Gather-scatter · layering",
   "SCATTER-GATHER": "Scatter-gather · layering", "STACK": "Stack · layered chain", "BIPARTITE": "Bipartite · mule network", "RANDOM": "Random · irregular"};
+const STORY = {
+  A: {plain: "Two small businesses, one in Spain and one in Finland, kept sending money back and forth to each other, sometimes several times a day. Real businesses don't do that. Meanwhile the Finnish one was taking in cheques from one company, converting the money to dollars, and paying it out to another.",
+      img: "img/round-trip.webp", alt: "Illustration of two men on distant hills tossing envelopes back and forth"},
+  B: {plain: "A small Pittsburgh business account sat almost silent. Then, in five days, fifteen different people at fifteen different banks paid into it. The same night as the last payment, the account converted everything to Indian rupees and wired it to one account abroad. The amount sent matched the deposits to within one cent."},
+  C: {plain: "The alarm fired because lots of different people paid into this account. But every payment was a small card purchase, from under a dollar up to a few hundred, arriving every day. That's just what a little shop looks like."},
+  D: {plain: "Money went out and came back, which is what the alarm listens for. But the amounts were different each way, the business also had steady customers, and its biggest payment went out before the money came in. That's two businesses trading, not money being washed."},
+};
 let D, budget;
 
 try { const t = localStorage.getItem("aml-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -253,30 +373,30 @@ $("themebtn").onclick = () => {
   const t = dark ? "light" : "dark"; document.documentElement.dataset.theme = t;
   try { localStorage.setItem("aml-theme", t); } catch (e) {}
 };
+addEventListener("scroll", () => { const h = document.documentElement; $("progress").style.width = (100 * h.scrollTop / (h.scrollHeight - h.clientHeight)) + "%"; }, {passive: true});
 
 fetch("data.json").then(r => r.json()).then(d => { D = d; budget = d.chosen_budget; render(); });
 
 function render() {
-  const ds = D.dataset, q = D.queue.summary, chosen = D.tuning.find(t => t.budget === D.chosen_budget);
-  $("kpis").innerHTML = [
-    [fmt(ds.transactions), `transactions over ${daysBetween(ds.first, ds.last)} days, ${fmt(ds.laundering)} of them laundering`],
-    [fmt(ds.schemes), "laundering schemes across eight patterns"],
-    [pct(chosen.test.scheme_coverage), `of schemes reached on unseen data with ${fmt(D.chosen_budget)} alerts per five days`, true],
-    ["4", "cases worked to a decision: two SARs, two closed, all four matching IBM's labels"],
-  ].map(([b, s, a]) => `<div class="kpi"><b class="${a ? "accent" : ""}">${b}</b><span>${s}</span></div>`).join("");
-  $("data-intro").textContent = `IBM's synthetic banking world: ${fmt(ds.active_accounts)} active accounts at ${fmt(ds.banks)} banks, ${ds.currencies} currencies, and every transaction labeled. ${fmt(ds.laundering_accounts)} accounts (${pct(ds.base_rate, 1)}) touch laundering, which is the base rate any rule has to beat.`;
+  const ds = D.dataset, ch = D.tuning.find(t => t.budget === D.chosen_budget), q = D.queue.summary;
+  const days = Math.round((new Date(ds.last) - new Date(ds.first)) / 864e5) + 1;
+  $("breath1").textContent = `${fmt(ds.transactions)} payments between ${fmt(ds.active_accounts)} accounts, with an answer key saying which ones are laundering.`;
+  $("haystack").textContent = `In this data, ${fmt(ds.transactions)} payments move between ${fmt(ds.active_accounts)} accounts in ${days} days. Only ${fmt(ds.laundering)} of them are laundering: about one in every ${fmt(Math.round(ds.transactions / ds.laundering))}.`;
+  $("stats").innerHTML = [[fmt(ds.transactions), "payments to look through"], [`1 in ${fmt(Math.round(ds.transactions / ds.laundering))}`, "is laundering"],
+    [fmt(ds.schemes), "separate laundering schemes hidden inside"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+  $("budget-text").textContent = `I assumed a team of about eight analysts, who can work roughly ${fmt(D.chosen_budget)} alarms every five days, and made that the limit.`;
+  $("band-text").textContent = `On days the system had never seen, about half of all laundering schemes (${pct(ch.test.scheme_coverage)}) set off an alarm. And about 1 in ${Math.round(1 / ch.test.precision)} alarms pointed at real laundering, compared with 1 in ${Math.round(1 / ds.base_rate)} if you picked accounts at random.`;
+  $("queue-n").textContent = fmt(q.alerts);
   renderFindings(); renderRules(); renderTuning(); renderQueue(); renderCases(); spy();
 }
 
-function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5) + 1; }
-
-/* ---------- I. findings ---------- */
+/* ---------- step II charts ---------- */
 function renderFindings() {
   const f = D.dataset.formats, tot = f.reduce((s, x) => s + x.n, 0), ach = f.find(x => x.format === "ACH");
-  $("ach-text").textContent = `ACH carries ${pct(ach.share_of_laundering)} of the laundering but only ${pct(ach.n / tot)} of transactions. A rule on ACH would score well here and be useless at a bank, where ACH is payroll and rent. No rule uses payment type.`;
-  const W = 340, rowH = 30, H = f.length * rowH + 24, L = 92, max = 1;
-  const x = v => L + (W - L - 36) * v / max;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ACH is ${pct(ach.share_of_laundering)} of laundering but ${pct(ach.n / tot)} of transactions">`;
+  $("ach-text").textContent = `One payment type, ACH (ordinary bank transfers), carries ${pct(ach.share_of_laundering)} of the laundering but only ${pct(ach.n / tot)} of payments. An alarm on ACH would score brilliantly here and be useless at a real bank, where ACH is how people get paid and pay rent. I deliberately didn't use it.`;
+  const W = 340, rowH = 30, H = f.length * rowH + 24, L = 92;
+  const x = v => L + (W - L - 36) * v;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ACH is ${pct(ach.share_of_laundering)} of laundering but ${pct(ach.n / tot)} of payments">`;
   f.forEach((r, i) => {
     const y = i * rowH + 8;
     s += `<text class="lbl" x="0" y="${y + 13}">${esc(r.format)}</text>
@@ -284,8 +404,8 @@ function renderFindings() {
       <rect x="${L}" y="${y + 11}" width="${Math.max(1, x(r.share_of_laundering) - L)}" height="7" fill="${r.format === "ACH" ? "var(--orange)" : "var(--saddle)"}"/>
       <text class="lbl-soft" x="${x(Math.max(r.share_of_laundering, r.n / tot)) + 6}" y="${y + 18}">${pct(r.share_of_laundering)}</text>`;
   });
-  s += `<rect x="${L}" y="${H - 10}" width="10" height="6" fill="var(--rule)"/><text class="ax" x="${L + 14}" y="${H - 4}">all transactions</text>
-        <rect x="${L + 110}" y="${H - 10}" width="10" height="6" fill="var(--saddle)"/><text class="ax" x="${L + 124}" y="${H - 4}">laundering</text></svg>`;
+  s += `<rect x="${L}" y="${H - 10}" width="10" height="6" fill="var(--rule)"/><text class="ax" x="${L + 14}" y="${H - 4}">all payments</text>
+        <rect x="${L + 100}" y="${H - 10}" width="10" height="6" fill="var(--saddle)"/><text class="ax" x="${L + 114}" y="${H - 4}">laundering</text></svg>`;
   $("ach-chart").innerHTML = s;
 
   const st = D.structuring, W2 = 340, H2 = 170, L2 = 36, B2 = 24, maxR = Math.max(...st.map(r => r.rate)) * 1.25;
@@ -298,166 +418,157 @@ function renderFindings() {
     s2 += `<rect x="${sx(i) - bw / 2}" y="${sy(r.rate)}" width="${bw}" height="${sy(0) - sy(r.rate)}" fill="${under ? "var(--orange)" : "var(--saddle)"}" opacity="${under ? 1 : 0.55}"/>`;
     if (i % 2 === 0) s2 += `<text class="ax" x="${sx(i)}" y="${H2 - 6}" text-anchor="middle">$${r.bucket / 1000}k</text>`;
   });
-  const i9 = st.findIndex(r => r.bucket === 9000);
-  s2 += `<text class="lbl" x="${sx(i9)}" y="${sy(st[i9].rate) - 8}" text-anchor="middle">$9–10k</text></svg>`;
-  $("struct-chart").innerHTML = s2;
+  $("struct-chart").innerHTML = s2 + "</svg>";
 
-  const hubs = D.hubs.slice(0, 8), many = D.scheme_distribution.filter(x => x.schemes >= 15).reduce((s, x) => s + x.accounts, 0);
-  $("hub-text").textContent = `${many} accounts each appear in 15 or more of the 370 schemes, the signature of a professional laundering network. One alert on a hub opens many schemes at once, so the hubs became Case A.`;
+  const hubs = D.hubs.slice(0, 6), many = D.scheme_distribution.filter(x => x.schemes >= 15).reduce((s, x) => s + x.accounts, 0);
+  $("hub-text").textContent = `${many} accounts each turn up in 15 or more of the ${D.dataset.schemes} schemes, like a professional who launders for many clients. Catch one of them and you open many schemes at once. Two of them became Case A.`;
   const W3 = 340, rH = 28, H3 = hubs.length * rH, L3 = 150, mx = hubs[0].schemes;
-  let s3 = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Hub accounts and the number of schemes each appears in">`;
+  let s3 = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Accounts and how many schemes each appears in">`;
   hubs.forEach((h, i) => {
     const y = i * rH, w = (W3 - L3 - 34) * h.schemes / mx;
     s3 += `<text class="lbl" x="0" y="${y + 12}">${esc(h.entity.replace("Sole Proprietorship", "Sole Prop."))}</text><text class="ax" x="0" y="${y + 24}">${esc(h.bank)}</text>
       <rect x="${L3}" y="${y + 6}" width="${w}" height="10" fill="${i < 2 ? "var(--orange)" : "var(--saddle)"}" opacity="${i < 2 ? 1 : 0.6}"/>
-      <text class="lbl-soft" x="${L3 + w + 6}" y="${y + 15}">${h.schemes}</text>`;
+      <text class="lbl-soft" x="${L3 + w + 6}" y="${y + 15}">${h.schemes} schemes</text>`;
   });
   $("hub-chart").innerHTML = s3 + "</svg>";
 }
 
-/* ---------- II. rules ---------- */
+/* ---------- step III ---------- */
 function renderRules() {
-  $("rule-list").innerHTML = D.rules.map(r => {
+  const order = ["funnel", "round_trip", "dispersal", "pass_through", "structuring"];
+  $("rule-cards").innerHTML = order.map(k => {
+    const on = D.chosen[k] != null, r = D.rules.find(x => x.key === k);
+    return `<div class="rule"><h3>${RULE[k].name}</h3><p>${RULE[k].plain}</p>
+      <span class="status ${on ? "on" : ""}">${on ? "In use" : "Not used"}</span>
+      <p class="why">${on ? (k === "funnel" ? `Fires at ${D.chosen[k]} or more senders in 3 days.` : `Fires when every leg is ${usd(D.chosen[k])} or more.`) : WHY_OFF[k]}</p></div>`;
+  }).join("");
+  $("rule-tables").innerHTML = D.rules.map(r => {
     const t = D.chosen[r.key];
     const rows = r.sweep.map(p => `<tr class="${p.t === t ? "pick" : ""}"><td class="n">${r.unit === "USD" ? usd(p.t) : fmt(p.t)}</td><td class="n">${fmt(p.alerts)}</td>
-      <td class="n">${pct(p.precision, 1)}</td><td class="n">${fmt(p.schemes)}</td><td>${bar(p.precision, 0.8, "var(--saddle)")}</td></tr>`).join("");
-    return `<div class="rule"><div><p class="caps">${t == null ? "Not used" : "In production"}</p><h3>${esc(r.name)}</h3><p class="flag">${esc(r.red_flag)}.</p>
-      <span class="status ${t == null ? "" : "on"}">${t == null ? "Off after tuning" : "Threshold " + (r.unit === "USD" ? usd(t) : fmt(t) + " " + r.unit)}</span></div>
-      <div class="scroll"><table class="num"><thead><tr><th class="n">${esc(r.param)}</th><th class="n">Alerts</th><th class="n">Precision</th><th class="n">Schemes</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      <td class="n">${pct(p.precision, 1)}</td><td class="n">${fmt(p.schemes)}</td></tr>`).join("");
+    return `<p class="caps" style="margin:28px 0 8px">${RULE[r.key].name}</p><div class="scroll"><table class="num"><thead><tr><th class="n">${esc(r.param)}</th><th class="n">Alarms</th><th class="n">Precision</th><th class="n">Schemes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
 }
-function bar(v, max, color) {
-  return `<svg viewBox="0 0 120 10" style="width:120px" aria-hidden="true"><rect x="0" y="3" width="120" height="4" fill="var(--hair)"/><rect x="0" y="3" width="${Math.min(120, 120 * v / max)}" height="4" fill="${color}"/></svg>`;
-}
 
-/* ---------- III. tuning ---------- */
+/* ---------- step IV ---------- */
 function renderTuning() {
-  const ch = D.tuning.find(t => t.budget === D.chosen_budget);
-  $("tuning-intro").textContent = `A team can only work so many alerts. For each alert budget, every combination of thresholds was tried on September 1–5, keeping the one that reached the most schemes. The winner was then run on ${new Date(D.split + "T00:00").toLocaleDateString("en-US", {month: "long", day: "numeric"})} onward, activity it had never seen. ${fmt(D.chosen_budget)} alerts per five days is roughly eight analysts working fifteen alerts a day.`;
-  $("budgets").innerHTML = D.tuning.map(t => `<button type="button" data-b="${t.budget}" aria-pressed="${t.budget === budget}">${fmt(t.budget)} alerts${t.budget === D.chosen_budget ? " · chosen" : ""}</button>`).join("");
-  document.querySelectorAll("#budgets button").forEach(b => b.onclick = () => { budget = +b.dataset.b; renderTuning(); });
   const W = 460, H = 230, L = 40, B = 30, T = D.tuning, n = T.length;
   const x = i => L + (W - L - 20) * i / (n - 1), y = v => 10 + (H - B - 10) * (1 - v / 0.8);
-  let s = `<svg viewBox="0 0 ${W} ${H + 26}" role="img" aria-label="Schemes reached by alert budget, tuning vs test period">`;
+  let s = `<svg viewBox="0 0 ${W} ${H + 26}" role="img" aria-label="Schemes caught at each alarm limit, tuning vs unseen test days">`;
   [0, .2, .4, .6, .8].forEach(v => s += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hair)"/><text class="ax" x="${L - 8}" y="${y(v) + 3}" text-anchor="end">${v * 100}%</text>`);
   T.forEach((t, i) => s += `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${fmt(t.budget)}</text>`);
   const line = (k, c, dash) => `<path d="${T.map((t, i) => (i ? "L" : "M") + x(i) + "," + y(t[k].scheme_coverage)).join("")}" fill="none" stroke="${c}" stroke-width="1.6" ${dash ? 'stroke-dasharray="4 4"' : ""}/>` +
-    T.map((t, i) => `<circle cx="${x(i)}" cy="${y(t[k].scheme_coverage)}" r="${t.budget === budget ? 5 : 3}" fill="${t.budget === budget ? "var(--orange)" : c}"/>`).join("");
+    T.map((t, i) => `<circle cx="${x(i)}" cy="${y(t[k].scheme_coverage)}" r="${t.budget === D.chosen_budget ? 5 : 3}" fill="${t.budget === D.chosen_budget ? "var(--orange)" : c}"/>`).join("");
   s += line("tune", "var(--faint)", true) + line("test", "var(--saddle)", false);
-  s += `<line x1="${L}" x2="${L + 22}" y1="${H + 14}" y2="${H + 14}" stroke="var(--saddle)" stroke-width="1.6"/><text class="lbl" x="${L + 28}" y="${H + 18}">unseen test period</text>
-        <line x1="${L + 160}" x2="${L + 182}" y1="${H + 14}" y2="${H + 14}" stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="4 4"/><text class="lbl-soft" x="${L + 188}" y="${H + 18}">tuning period</text></svg>`;
+  s += `<text class="ax" x="${(L + W) / 2}" y="${H + 6}" text-anchor="middle">alarms allowed per five days</text>
+        <line x1="${L}" x2="${L + 22}" y1="${H + 20}" y2="${H + 20}" stroke="var(--saddle)" stroke-width="1.6"/><text class="lbl" x="${L + 28}" y="${H + 24}">unseen days</text>
+        <line x1="${L + 120}" x2="${L + 142}" y1="${H + 20}" y2="${H + 20}" stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="4 4"/><text class="lbl-soft" x="${L + 148}" y="${H + 24}">days used for tuning</text></svg>`;
   $("tuning-chart").innerHTML = s;
+
+  $("budgets").innerHTML = D.tuning.map(t => `<button type="button" data-b="${t.budget}" aria-pressed="${t.budget === budget}">${fmt(t.budget)} alarms${t.budget === D.chosen_budget ? " · chosen" : ""}</button>`).join("");
+  document.querySelectorAll("#budgets button").forEach(b => b.onclick = () => { budget = +b.dataset.b; renderTuning(); });
   const t = D.tuning.find(x => x.budget === budget);
-  const th = Object.entries(t.thresholds).map(([k, v]) => `<tr><td>${RULE_NAME[k]}</td><td class="n">${v == null ? '<span style="color:var(--faint)">off</span>' : (k === "round_trip" || k === "pass_through" ? usd(v) : fmt(v))}</td></tr>`).join("");
-  $("tuning-detail").innerHTML = `<table class="num"><thead><tr><th>Rule</th><th class="n">Threshold</th></tr></thead><tbody>${th}</tbody></table>
-    <table class="num" style="margin-top:24px"><thead><tr><th></th><th class="n">Tuning</th><th class="n">Test</th></tr></thead><tbody>
-    <tr><td>Alerts</td><td class="n">${fmt(t.tune.alerts)}</td><td class="n">${fmt(t.test.alerts)}</td></tr>
+  const th = Object.entries(t.thresholds).map(([k, v]) => `<tr><td>${RULE[k].name}</td><td class="n">${v == null ? '<span style="color:var(--faint)">off</span>' : (k === "round_trip" || k === "pass_through" ? usd(v) : fmt(v))}</td></tr>`).join("");
+  $("tuning-detail").innerHTML = `<table class="num"><thead><tr><th>Rule</th><th class="n">Setting</th></tr></thead><tbody>${th}</tbody></table>
+    <table class="num" style="margin-top:20px"><thead><tr><th></th><th class="n">Tuning days</th><th class="n">Unseen days</th></tr></thead><tbody>
+    <tr><td>Alarms</td><td class="n">${fmt(t.tune.alerts)}</td><td class="n">${fmt(t.test.alerts)}</td></tr>
     <tr><td>Precision</td><td class="n">${pct(t.tune.precision, 1)}</td><td class="n">${pct(t.test.precision, 1)}</td></tr>
-    <tr><td>Schemes reached</td><td class="n">${fmt(t.tune.schemes)} of ${fmt(Math.round(t.tune.schemes / t.tune.scheme_coverage))}</td><td class="n">${fmt(t.test.schemes)} of ${fmt(Math.round(t.test.schemes / t.test.scheme_coverage))}</td></tr>
-    </tbody></table>`;
-  $("btl").innerHTML = `<p style="color:var(--soft);font-size:.95rem;margin:0 0 16px">Banks test thresholds by sampling the alerts a slightly looser setting would add. If that band holds plenty of real cases, the threshold is too strict.</p>
-    <table class="num"><thead><tr><th>Rule</th><th class="n">Band</th><th class="n">Extra alerts</th><th class="n">Precision</th><th class="n">Extra schemes</th></tr></thead><tbody>` +
-    D.queue.below_the_line.map(b => `<tr><td>${RULE_NAME[b.rule]}</td><td class="n">${b.rule === "round_trip" ? usd(b.below) + "–" + usd(b.threshold) : fmt(b.below)}</td><td class="n">${fmt(b.alerts)}</td><td class="n">${pct(b.precision, 1)}</td><td class="n">${fmt(b.schemes)}</td></tr>`).join("") +
-    `</tbody></table><p class="figure-note">Both bands add many alerts at low precision, which supports the chosen thresholds.</p>`;
+    <tr><td>Schemes caught</td><td class="n">${fmt(t.tune.schemes)} of ${fmt(Math.round(t.tune.schemes / t.tune.scheme_coverage))}</td><td class="n">${fmt(t.test.schemes)} of ${fmt(Math.round(t.test.schemes / t.test.scheme_coverage))}</td></tr></tbody></table>`;
+  $("btl").innerHTML = `<p style="color:var(--soft);font-size:.92rem;margin:0 0 12px"><b>Below the line.</b> Banks check a setting by looking at the alarms a slightly looser one would add. If that extra band holds lots of real cases, the setting is too strict.</p>
+    <table class="num"><thead><tr><th>Rule</th><th class="n">Looser band</th><th class="n">Extra alarms</th><th class="n">Precision</th><th class="n">Extra schemes</th></tr></thead><tbody>` +
+    D.queue.below_the_line.map(b => `<tr><td>${RULE[b.rule].name}</td><td class="n">${b.rule === "round_trip" ? usd(b.below) + "–" + usd(b.threshold) : fmt(b.below)}</td><td class="n">${fmt(b.alerts)}</td><td class="n">${pct(b.precision, 1)}</td><td class="n">${fmt(b.schemes)}</td></tr>`).join("") +
+    `</tbody></table><p class="figure-note">Both bands add many alarms at low precision, which supports the chosen settings.</p>`;
+  const cov = D.queue.coverage, W2 = 460, rH = 30, H2 = cov.length * rH, L2 = 190;
+  let c = `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Schemes caught by laundering pattern">`;
+  cov.forEach((v, i) => {
+    const yy = i * rH, w = (W2 - L2 - 70) * v.hit / v.schemes;
+    c += `<text class="lbl" x="0" y="${yy + 16}">${esc(TYPO[v.typology] || v.typology)}</text><rect x="${L2}" y="${yy + 8}" width="${W2 - L2 - 70}" height="9" fill="var(--hair)"/>
+      <rect x="${L2}" y="${yy + 8}" width="${w}" height="9" fill="var(--saddle)"/><text class="lbl-soft" x="${W2 - 64}" y="${yy + 16}">${v.hit} of ${v.schemes}</text>`;
+  });
+  $("coverage-chart").innerHTML = c + "</svg>";
 }
 
-/* ---------- IV. queue ---------- */
 function renderQueue() {
-  const q = D.queue.summary;
-  $("queue-intro").textContent = `At the chosen thresholds, the rules raise ${fmt(q.alerts)} alerts across the whole period. ${pct(q.precision, 1)} involve laundering, about ${Math.round(q.precision / D.dataset.base_rate)} times the base rate, and they reach ${fmt(q.schemes)} of ${fmt(D.dataset.schemes)} schemes. Alerts are prioritized by number of rules fired, then by rule strength.`;
-  const cov = D.queue.coverage, W = 460, rH = 30, H = cov.length * rH, L = 190;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schemes reached by laundering pattern">`;
-  cov.forEach((c, i) => {
-    const y = i * rH, w = (W - L - 70) * c.hit / c.schemes;
-    s += `<text class="lbl" x="0" y="${y + 16}">${esc(TYPO[c.typology] || c.typology)}</text><rect x="${L}" y="${y + 8}" width="${W - L - 70}" height="9" fill="var(--hair)"/>
-      <rect x="${L}" y="${y + 8}" width="${w}" height="9" fill="var(--saddle)"/><text class="lbl-soft" x="${W - 64}" y="${y + 16}">${c.hit} of ${c.schemes}</text>`;
-  });
-  $("coverage-chart").innerHTML = s + "</svg>";
-  $("rule-table").innerHTML = `<thead><tr><th>Rule</th><th class="n">Alerts</th><th class="n">Precision</th><th class="n">Schemes</th></tr></thead><tbody>` +
-    Object.entries(D.queue.by_rule).map(([k, v]) => `<tr><td>${RULE_NAME[k]}</td><td class="n">${fmt(v.alerts)}</td><td class="n">${pct(v.precision, 1)}</td><td class="n">${fmt(v.schemes)}</td></tr>`).join("") +
-    `<tr><td><b style="font-weight:500">All alerts</b></td><td class="n">${fmt(q.alerts)}</td><td class="n">${pct(q.precision, 1)}</td><td class="n">${fmt(q.schemes)}</td></tr></tbody>`;
-  $("queue-table").innerHTML = `<thead><tr><th class="n">#</th><th>Customer</th><th>Bank</th><th>Rules fired</th><th>First alert</th><th class="truth-col">IBM label</th></tr></thead><tbody>` +
-    D.queue.rows.slice(0, 15).map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.entity)}</td><td>${esc(r.bank)}</td>
-      <td>${r.rules.map(k => `<span class="pill">${RULE_NAME[k]}</span>`).join("")}</td><td class="n">${esc(r.first.slice(5))}</td>
-      <td class="truth-col ${r.truth ? "truth-yes" : "truth-no"}">${r.truth ? "Laundering" : "Not laundering"}</td></tr>`).join("") + "</tbody>";
+  $("queue-table").innerHTML = `<thead><tr><th class="n">#</th><th>Customer</th><th>Bank</th><th>Which alarm</th><th>First alarm</th><th class="truth-col">Answer key</th></tr></thead><tbody>` +
+    D.queue.rows.slice(0, 10).map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.entity)}</td><td>${esc(r.bank)}</td>
+      <td>${r.rules.map(k => `<span class="pill">${RULE[k].name}</span>`).join("")}</td><td class="n">Sep ${+r.first.slice(8, 10)}</td>
+      <td class="truth-col ${r.truth ? "truth-yes" : "truth-no"}">${r.truth ? "Laundering" : "Innocent"}</td></tr>`).join("") + "</tbody>";
   $("truth-toggle").onchange = e => $("queue-wrap").classList.toggle("hide-truth", !e.target.checked);
 }
 
-/* ---------- V. cases ---------- */
+/* ---------- step V: cases ---------- */
 function renderCases() {
-  $("case-tabs").innerHTML = D.cases.map((c, i) => `<button role="tab" id="tab-${c.id}" aria-selected="${i === 0}" data-i="${i}">
-    <span class="d ${c.disposition === "SAR" ? "sar" : "closed"}">Case ${c.id} · ${c.disposition === "SAR" ? "SAR" : "Closed"}</span><span class="t">${esc(c.title)}</span></button>`).join("");
+  $("case-tabs").innerHTML = D.cases.map((c, i) => `<button role="tab" aria-selected="${i === 0}" data-i="${i}">
+    <span class="d ${c.disposition === "SAR" ? "sar" : "closed"}">Case ${c.id} · ${c.disposition === "SAR" ? "Reported" : "Closed"}</span><span class="t">${esc(c.title)}</span></button>`).join("");
   document.querySelectorAll("#case-tabs button").forEach(b => b.onclick = () => showCase(+b.dataset.i));
   showCase(0, false);
 }
 
 function showCase(i, scroll = true) {
   document.querySelectorAll("#case-tabs button").forEach(b => b.setAttribute("aria-selected", +b.dataset.i === i));
-  const c = D.cases[i], p = c.subject, s = c.evidence.summary, gt = c.ground_truth, sar = c.disposition === "SAR";
+  const c = D.cases[i], p = c.subject, s = c.evidence.summary, gt = c.ground_truth, sar = c.disposition === "SAR", st = STORY[c.id];
   const flags = c.red_flags || c.mitigating;
   const tx = c.transactions.filter(t => t.dir !== "SELF" || t.cur_paid !== t.cur_received);
   $("dossier").innerHTML = `
     <div class="dossier-head">
-      <div><span class="disp ${sar ? "sar" : "closed"}">${esc(c.disposition_label)}</span>
-        <p class="caps">Case ${c.id} · ${esc(c.alert.name)} alert</p><h3>${esc(c.title)}</h3>
-        <p style="font-size:1.05rem;color:var(--soft);margin:0">${esc(c.summary)}</p></div>
-      <div class="card"><p class="caps" style="margin:0 0 12px">Subject</p><dl class="kv">
-        <dt>Customer</dt><dd>${esc(p.entity)}</dd><dt>Bank</dt><dd>${esc(p.bank)}</dd><dt>Account</dt><dd class="num">${esc(p.account.split(":")[1])}</dd>
-        <dt>Other accounts</dt><dd>${p.other_accounts.length}</dd><dt>Activity</dt><dd class="num">${s.n_tx} transactions · ${esc(s.first.slice(5, 10))} to ${esc(s.last.slice(5, 10))}</dd>
-        <dt>Alert</dt><dd>${esc(c.alert.detail)}</dd></dl>
-        ${c.related ? `<p class="caps" style="margin:20px 0 8px">Linked subject</p><p style="margin:0;font-size:.9rem">${esc(c.related.entity)} · ${esc(c.related.bank)}</p>` : ""}</div>
+      <div><span class="disp ${sar ? "sar" : "closed"}">${sar ? "Reported · SAR" : "Closed · false alarm"}</span>
+        <p class="caps">Case ${c.id} · ${RULE[c.alert.rule].name} alarm</p><h3>${esc(c.title)}</h3>
+        <p style="font-size:1.08rem;color:var(--soft);margin:0">${esc(st.plain)}</p></div>
+      ${st.img ? `<div class="plate"><img src="${st.img}" width="1400" height="930" loading="lazy" alt="${esc(st.alt)}"></div>` :
+      `<div class="card"><p class="caps" style="margin:0 0 12px">The customer</p><dl class="kv">
+        <dt>Who</dt><dd>${esc(p.entity)}</dd><dt>Bank</dt><dd>${esc(p.bank)}</dd><dt>Other accounts</dt><dd>${p.other_accounts.length}</dd>
+        <dt>Activity</dt><dd class="num">${s.n_tx} payments, Sep ${+s.first.slice(8, 10)}–${+s.last.slice(8, 10)}</dd></dl></div>`}
     </div>
-    <div class="grid2">
-      <div><p class="sub-h" style="margin-top:0">Money in and out, by day</p>${flowChart(c.evidence.daily)}</div>
-      <div><p class="sub-h" style="margin-top:0">Counterparties</p>${cpChart(c.evidence.network, p.entity)}</div>
-    </div>
-    ${c.related_evidence ? `<p class="sub-h">The linked account: ${esc(c.related.entity)}, ${esc(c.related.bank)}</p><div class="grid2"><div>${flowChart(c.related_evidence.daily)}</div><div>${cpChart(c.related_evidence.network, c.related.entity)}</div></div>` : ""}
-    <p class="sub-h">Key facts</p><div class="scroll"><table class="facts num"><tbody>${c.facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
-    <div class="grid2"><div><p class="sub-h">What I checked</p><ol class="steps">${c.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
-      <div><p class="sub-h">${c.red_flags ? "Red flags" : "Why it isn't suspicious"}</p><div class="flags" style="grid-template-columns:1fr">${flags.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div></div></div>
-    <p class="sub-h">Decision</p><p class="verdict">${esc(c.decision)}</p>
-    ${c.sar ? `<p class="sub-h">SAR narrative</p><div class="memo"><p class="training">${esc(c.sar.split("\n\n")[0])}</p>${c.sar.split("\n\n").slice(1).map(x => `<p class="serif">${esc(x)}</p>`).join("")}</div>` : ""}
-    <details class="reveal"><summary>All ${tx.length} transactions</summary><div class="inner scroll"><table class="num"><thead><tr><th>Time</th><th>Direction</th><th>Counterparty</th><th class="n">Amount</th><th class="n">USD</th><th>Type</th></tr></thead><tbody>
-      ${tx.map(t => `<tr><td>${esc(t.ts.slice(5))}</td><td>${t.dir === "IN" ? "In" : t.dir === "OUT" ? "Out" : "Conversion"}</td><td>${esc(t.cp_entity || "")}<div style="font-size:.78rem;color:var(--faint)">${esc(t.cp_bank || "")}</div></td>
-        <td class="n">${fmt(t.amt_paid)} ${esc(curShort(t.cur_paid))}${t.cur_paid !== t.cur_received ? ` → ${fmt(t.amt_received)} ${esc(curShort(t.cur_received))}` : ""}</td><td class="n">${usd(t.usd)}</td><td>${esc(t.fmt)}</td></tr>`).join("")}</tbody></table></div></details>
-    <details class="reveal"><summary>IBM's label, revealed after the decision</summary><div class="inner">
-      <p class="verdict" style="margin:0 0 8px">${gt.decision_correct ? "The decision matches the label." : "The decision does not match the label."}</p>
-      <p style="color:var(--soft);margin:0">${gt.is_laundering ? `IBM labels ${gt.laundering_tx} of the ${gt.total_tx} transactions${c.related ? " across both accounts" : ""} as laundering, and the account appears in ${gt.schemes} laundering scheme${gt.schemes === 1 ? "" : "s"} (${Object.entries(gt.typologies).map(([k, v]) => `${v} ${TYPO[k] ? TYPO[k].split(" · ")[0].toLowerCase() : k}`).join(", ")}).` : `IBM labels none of the account's ${gt.total_tx} transactions as laundering. The alert was a false positive, as the investigation concluded.`}</p></div></details>`;
-  if (scroll) $("cases").scrollIntoView({behavior: "smooth", block: "start"});
+    <div class="chapter"><p class="caps">1 · The alarm</p><p style="margin:0">${esc(c.alert.detail)}</p></div>
+    <div class="chapter"><p class="caps">2 · What I found</p><div><div class="scroll"><table class="facts num"><tbody>${c.facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="grid2" style="margin-top:28px"><div><p class="caps" style="margin:0 0 8px">Money in and out, day by day</p>${flowChart(c.evidence.daily)}</div>
+        <div><p class="caps" style="margin:0 0 8px">Who they paid and were paid by</p>${cpChart(c.evidence.network, p.entity)}</div></div></div></div>
+    <div class="chapter"><p class="caps">3 · ${c.red_flags ? "The red flags" : "The innocent explanation"}</p><div class="flags">${flags.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div></div>
+    <div class="chapter"><p class="caps">4 · My decision</p><p class="verdict">${esc(c.decision)}</p></div>
+    ${c.sar ? `<details class="tech"><summary>Read the report I wrote (the SAR narrative)</summary><div class="inner"><div class="memo"><p class="training">${esc(c.sar.split("\n\n")[0])}</p>${c.sar.split("\n\n").slice(1).map(x => `<p>${esc(x)}</p>`).join("")}</div></div></details>` : ""}
+    <details class="tech"><summary>See all ${tx.length} payments</summary><div class="inner scroll"><table class="num"><thead><tr><th>When</th><th>Direction</th><th>Other party</th><th class="n">Amount</th><th class="n">In dollars</th><th>Type</th></tr></thead><tbody>
+      ${tx.map(t => `<tr><td>Sep ${+t.ts.slice(8, 10)} ${esc(t.ts.slice(11))}</td><td>${t.dir === "IN" ? "In" : t.dir === "OUT" ? "Out" : "Currency swap"}</td><td>${esc(t.cp_entity || "")}<div style="font-size:.78rem;color:var(--faint)">${esc(t.cp_bank || "")}</div></td>
+        <td class="n">${fmt(t.amt_paid)} ${esc(cur(t.cur_paid))}${t.cur_paid !== t.cur_received ? ` → ${fmt(t.amt_received)} ${esc(cur(t.cur_received))}` : ""}</td><td class="n">${usd(t.usd)}</td><td>${esc(t.fmt)}</td></tr>`).join("")}</tbody></table></div></details>
+    <div class="chapter" style="border-bottom:1px solid var(--rule)"><p class="caps">5 · Was I right?</p><div>
+      <button class="reveal-btn" type="button" id="reveal">Check the answer key</button><div class="answer" id="answer" hidden>
+      <p class="verdict" style="margin-bottom:8px">${gt.decision_correct ? "Yes. The decision matches the answer key." : "No. The decision doesn't match the answer key."}</p>
+      <p style="color:var(--soft);margin:0">${gt.is_laundering ? `IBM's data marks ${gt.laundering_tx} of the ${gt.total_tx} payments${c.related ? " across both accounts" : ""} as laundering, part of ${gt.schemes} laundering scheme${gt.schemes === 1 ? "" : "s"}.` : `IBM's data marks none of the ${gt.total_tx} payments as laundering. It was a false alarm, as the investigation concluded.`}</p></div></div></div>`;
+  $("reveal").onclick = () => { $("answer").hidden = false; $("reveal").hidden = true; };
+  if (scroll) $("case-tabs").scrollIntoView({behavior: "smooth", block: "start"});
 }
 
-function curShort(c) { return ({"US Dollar": "USD", "Euro": "EUR", "Rupee": "INR"})[c] || c; }
+function cur(c) { return ({"US Dollar": "USD", "Euro": "EUR", "Rupee": "INR"})[c] || c; }
 
 function flowChart(days) {
   const W = 460, H = 200, L = 52, B = 26, max = Math.max(...days.map(d => Math.max(d.in, d.out)), 1);
   const n = days.length, bw = (W - L - 8) / n, y = v => (H - B) / 2 - ((H - B) / 2 - 8) * v / max, mid = (H - B) / 2;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily money in (above) and out (below)">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily money in (above the line) and out (below)">`;
   s += `<line x1="${L}" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--rule)"/><text class="ax" x="${L - 8}" y="${y(max) + 4}" text-anchor="end">${short(max)}</text>
     <text class="ax" x="${L - 8}" y="${mid + 4}" text-anchor="end">0</text><text class="ax" x="${L - 8}" y="${2 * mid - y(max) + 4}" text-anchor="end">${short(max)}</text>
-    <text class="lbl-soft" x="${L + 4}" y="12">in</text><text class="lbl-soft" x="${L + 4}" y="${H - B - 2}">out</text>`;
+    <text class="lbl-soft" x="${L + 4}" y="12">money in</text><text class="lbl-soft" x="${L + 4}" y="${H - B - 2}">money out</text>`;
   days.forEach((d, i) => {
     const x = L + i * bw + bw * 0.18, w = bw * 0.64;
     s += `<rect x="${x}" y="${y(d.in)}" width="${w}" height="${mid - y(d.in)}" fill="var(--saddle)"><title>${d.day}: ${usd(d.in)} in</title></rect>
       <rect x="${x}" y="${mid}" width="${w}" height="${mid - y(d.out)}" fill="var(--orange)"><title>${d.day}: ${usd(d.out)} out</title></rect>`;
-    if (n <= 10 || i % 2 === 0) s += `<text class="ax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${d.day.slice(8)}</text>`;
+    if (n <= 10 || i % 2 === 0) s += `<text class="ax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${+d.day.slice(8)}</text>`;
   });
-  return s + `</svg><p class="figure-note">September 2022, day of month. In above the line, out below.</p>`;
+  return s + `</svg><p class="figure-note">Days of September 2022.</p>`;
 }
 
 function cpChart(net, subject) {
-  const nodes = net.nodes.slice(0, 8), W = 460, rH = 34, H = nodes.length * rH + 18, L = 200, max = Math.max(...nodes.map(n => Math.max(n.in, n.out)), 1);
-  const half = (W - L - 92) / 2, mid = L + 46 + half;   // 46px each side reserved for value labels
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top counterparties by money sent to and received from ${esc(subject)}">
+  const nodes = net.nodes.slice(0, 6), W = 460, rH = 34, H = nodes.length * rH + 18, L = 200, max = Math.max(...nodes.map(n => Math.max(n.in, n.out)), 1);
+  const half = (W - L - 92) / 2, mid = L + 46 + half;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top counterparties of ${esc(subject)}">
     <text class="ax" x="${mid - 6}" y="10" text-anchor="end">← paid in</text><text class="ax" x="${mid + 6}" y="10">paid out →</text>`;
   nodes.forEach((n, i) => {
     const y = i * rH + 18, wi = half * n.in / max, wo = half * n.out / max;
-    s += `<text class="lbl" x="0" y="${y + 12}">${esc((n.entity || n.id).replace("Sole Proprietorship", "Sole Prop."))}</text><text class="ax" x="0" y="${y + 25}">${esc(n.bank || "")} · ${n.n} tx</text>
+    s += `<text class="lbl" x="0" y="${y + 12}">${esc((n.entity || n.id).replace("Sole Proprietorship", "Sole Prop."))}</text><text class="ax" x="0" y="${y + 25}">${esc(n.bank || "")} · ${n.n} payments</text>
       <rect x="${mid - wi}" y="${y + 5}" width="${wi}" height="12" fill="var(--saddle)"><title>${usd(n.in)} paid in</title></rect>
       <rect x="${mid}" y="${y + 5}" width="${wo}" height="12" fill="var(--orange)"><title>${usd(n.out)} paid out</title></rect>
       ${n.in ? `<text class="ax" x="${mid - wi - 4}" y="${y + 15}" text-anchor="end">${short(n.in)}</text>` : ""}${n.out ? `<text class="ax" x="${mid + wo + 4}" y="${y + 15}">${short(n.out)}</text>` : ""}`;
   });
   s += `<line x1="${mid}" x2="${mid}" y1="14" y2="${H}" stroke="var(--rule)"/>`;
-  return s + `</svg>${net.total_counterparties > nodes.length ? `<p class="figure-note">Top ${nodes.length} of ${net.total_counterparties} counterparties by value.</p>` : ""}`;
+  return s + `</svg>${net.total_counterparties > nodes.length ? `<p class="figure-note">Top ${nodes.length} of ${net.total_counterparties}, by amount.</p>` : ""}`;
 }
 
 function short(v) { return v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "k" : "$" + Math.round(v); }
@@ -465,7 +576,7 @@ function short(v) { return v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : v >= 1e
 function spy() {
   const links = [...document.querySelectorAll("nav.toc a")];
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-40% 0px -55% 0px"});
-  document.querySelectorAll("section.chapter").forEach(s => io.observe(s));
+  document.querySelectorAll("section.step").forEach(s => io.observe(s));
 }
 </script>
 </body>
